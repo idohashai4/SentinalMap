@@ -49,7 +49,7 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
       action={<span className="text-[10px] font-mono font-semibold text-foreground/75">{names.length}</span>}
       bodyClassName="p-2 space-y-2"
     >
-      <div className="space-y-1 max-h-56 overflow-y-auto">
+      <div className="space-y-1">
         {names.map((name) => {
           const visible = visibleLayers[name] !== false;
           return (
@@ -64,7 +64,12 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
                 <span className="truncate" dir="auto">{name}</span>
                 <span className="ml-auto text-[10px] font-semibold text-foreground/65">{counts[name] || 0}</span>
               </button>
-              {name !== "default" && (
+              {name === "default" ? (
+                // Same room as the delete button on the other rows, so all rows are one width.
+                <span aria-hidden="true" className="invisible opacity-0 p-1 shrink-0">
+                  <Trash2 className="w-3 h-3" />
+                </span>
+              ) : (
                 confirm === name ? (
                   <button onClick={() => removeLayer(name)} className="px-1.5 py-1 rounded text-[10px] font-mono bg-red-600 text-white hover:bg-red-500">
                     מחק
