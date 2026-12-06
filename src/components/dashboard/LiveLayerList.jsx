@@ -28,7 +28,7 @@ export default function LiveLayerList({ items = [], savedIds = [], onFocus, onSa
   return (
     <div className="space-y-1 max-h-72 overflow-y-auto pr-0.5">
       {items.map((item) => {
-        const color = LIVE_COLORS[item.group] || "#a855f7";
+        const color = item.color || LIVE_COLORS[item.group] || "#a855f7";
         const saved = savedIds.includes(item.id);
         const located = typeof item.lat === "number" && typeof item.lon === "number";
         return (
@@ -41,7 +41,7 @@ export default function LiveLayerList({ items = [], savedIds = [], onFocus, onSa
             </div>
             <div className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/70">
               <span dir="auto">{item.sourceName}</span>
-              {item.time && <span>· {timeAgo(item.time)}</span>}
+              {item.time && <span>· {item.dateOnly ? item.time.slice(0, 10) : timeAgo(item.time)}</span>}
               <span className="ml-auto flex items-center gap-1.5">
                 {item.eventId && onDetails &&
                 <button

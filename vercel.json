@@ -8,6 +8,9 @@
     },
     "api/x-video.js": {
       "maxDuration": 15
+    },
+    "api/geoconfirmed.js": {
+      "maxDuration": 20
     }
   },
   "headers": [

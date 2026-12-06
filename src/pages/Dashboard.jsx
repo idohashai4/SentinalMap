@@ -158,7 +158,7 @@ export default function Dashboard() {
       description: [item.detail, item.summary, item.sourceName ? `מקור: ${item.sourceName}` : ""].
       filter(Boolean).
       join(" · "),
-      marker_color: LIVE_COLORS[item.group] || "#a855f7",
+      marker_color: item.color || LIVE_COLORS[item.group] || "#a855f7",
       media_url: sourceUrl,
       tags: [item.sourceName].filter(Boolean)
     });

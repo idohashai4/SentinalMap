@@ -39,8 +39,9 @@ function popupHTML(item, color, saved) {
       </div>
       ${item.detail ? `<div style="font-size:10px;color:#9ca3af;margin-top:4px">${escapeHtml(item.detail)}</div>` : ""}
       ${item.summary ? `<div style="font-size:11px;color:#e5e7eb;margin-top:5px;line-height:1.45">${escapeHtml(item.summary)}</div>` : ""}
-      <div style="font-size:10px;color:#9ca3af;margin-top:6px">${escapeHtml(item.sourceName || "")}${item.time ? ` · ${escapeHtml(timeAgo(item.time))}` : ""}</div>
+      <div style="font-size:10px;color:#9ca3af;margin-top:6px">${escapeHtml(item.sourceName || "")}${item.time ? ` · ${escapeHtml(item.dateOnly ? item.time.slice(0, 10) : timeAgo(item.time))}` : ""}</div>
       ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:11px;color:#60a5fa;margin-top:6px">↗ פתח מקור</a>` : item.eventId ? `<button data-live-source style="margin-top:6px;padding:0;border:0;background:none;font-family:inherit;font-size:11px;color:#60a5fa;cursor:pointer">↗ פתח מקור</button>` : ""}
+      ${item.geolocationUrl ? `<a href="${escapeHtml(item.geolocationUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:11px;color:#fb923c;margin-top:4px">⌖ הגיאולוקציה</a>` : ""}
       ${item.eventId ? `<button data-live-details style="margin-top:6px;padding:0;border:0;background:none;font-family:inherit;font-size:11px;color:#22d3ee;cursor:pointer">▤ מקורות ומדיה</button>` : ""}
       <button data-live-save ${saved ? "disabled" : ""} style="margin-top:8px;width:100%;padding:5px;border-radius:4px;border:1px solid ${color}66;background:${color}22;color:${saved ? "#9ca3af" : "#ffffff"};font-size:10px;font-family:inherit;cursor:${saved ? "default" : "pointer"}">
         ${saved ? "נשמר ✓" : "+ שמור כנקודת מחקר"}
@@ -66,7 +67,7 @@ export default function LiveLayer({ subscribe, getItems, onSave, savedIds = [], 
 
     getItems().forEach((item) => {
       if (typeof item.lat !== "number" || typeof item.lon !== "number") return;
-      const color = LIVE_COLORS[item.group] || "#a855f7";
+      const color = item.color || LIVE_COLORS[item.group] || "#a855f7";
       const marker = L.marker([item.lat, item.lon], {
         icon: makeLiveIcon(color),
         zIndexOffset: 500,
