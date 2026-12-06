@@ -6,9 +6,10 @@ export const GEOCONFIRMED_COLOR = "#f97316";
 
 const ORIGIN = { UAV: "רחפן", SAT: "לוויין", VID: "סרטון", PIC: "תמונה", ARTY: "ארטילריה" };
 
-export async function fetchGeoConfirmed(days = 3, query = "") {
+// The last 3 days, the same window as Monitor the Situation.
+export async function fetchGeoConfirmed(query = "") {
   const { data } = await supabase.auth.getSession();
-  const res = await fetch(`/api/geoconfirmed?days=${days === 7 ? 7 : 3}`, {
+  const res = await fetch("/api/geoconfirmed", {
     headers: { Authorization: `Bearer ${data.session?.access_token || ""}` },
   });
   const body = await res.json().catch(() => ({}));

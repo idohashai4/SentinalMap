@@ -1,9 +1,9 @@
-// GET /api/geoconfirmed?days=3|7  ->  { items: [...], fetchedAt }
+// GET /api/geoconfirmed  ->  { items: [...], fetchedAt }  (the last 3 days, like Monitor the Situation)
 //
 // Recent geolocated events from GeoConfirmed's public API
 // (https://geoconfirmed.org/scalar/v1), which they offer for research and
 // analytical use. Following their fair-use guidance, the export is fetched at
-// most once per 15 minutes per time range, with a descriptive User-Agent.
+// most once per 15 minutes, with a descriptive User-Agent.
 import { isAllowedUser } from "./_auth.js";
 
 const EXPORT = "https://geoconfirmed.org/api/Map/export/csv";
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   if (!(await isAllowedUser(req))) return res.status(401).json({ error: "Sign in required" });
 
-  const days = String(req.query.days) === "7" ? 7 : 3;
+  const days = 3;
   const hit = cache.get(days);
   if (hit && Date.now() - hit.at < CACHE_MS) {
     return res.status(200).json({ items: hit.items, fetchedAt: new Date(hit.at).toISOString() });

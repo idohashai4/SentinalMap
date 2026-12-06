@@ -64,19 +64,8 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
                 )}
                 {group.id === "mts" && (
                   <div className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/70">
-                    <span>GeoConfirmed:</span>
-                    {[3, 7].map((d) => (
-                      <button
-                        key={d}
-                        onClick={() => live.setGcDays(d)}
-                        disabled={loading}
-                        className={`px-1.5 py-0.5 rounded border transition-colors ${live.gcDays === d ? "border-orange-400/60 bg-orange-500/15 text-orange-300" : "border-border text-foreground/60 hover:text-foreground"}`}
-                      >
-                        {d === 3 ? "3 ימים" : "שבוע"}
-                      </button>
-                    ))}
                     {live.counts && (live.counts.mts !== undefined || live.counts.gc !== undefined) && (
-                      <span className="mr-auto text-foreground/50">
+                      <span className="text-foreground/50">
                         MTS {live.counts.mts ?? "✕"} · GC {live.counts.gc ?? "✕"}
                       </span>
                     )}

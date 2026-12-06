@@ -14,9 +14,6 @@ export default function useLiveLayers() {
   const [updatedAt, setUpdatedAt] = useState({ quakes: null, nature: null, mts: null });
 
   const areaRef = useRef({});
-  // GeoConfirmed's time range for the live-updates group: 3 or 7 days.
-  const [gcDays, setGcDaysState] = useState(3);
-  const gcDaysRef = useRef(3);
   const [counts, setCounts] = useState({});
 
   // Live updates = Monitor the Situation + GeoConfirmed, newest first. One source
@@ -25,7 +22,7 @@ export default function useLiveLayers() {
   loadLiveUpdatesRef.current = async (area) => {
     const [mts, gc] = await Promise.allSettled([
       fetchMonitorSituationConflicts(area),
-      fetchGeoConfirmed(gcDaysRef.current, area),
+      fetchGeoConfirmed(area),
     ]);
     if (mts.status === "rejected" && gc.status === "rejected") throw mts.reason;
     const a = mts.status === "fulfilled" ? mts.value : [];
@@ -76,11 +73,5 @@ export default function useLiveLayers() {
     return () => clearInterval(timer);
   }, [enabled, load]);
 
-  const setGcDays = useCallback((days) => {
-    gcDaysRef.current = days;
-    setGcDaysState(days);
-    load("mts", areaRef.current.mts);
-  }, [load]);
-
-  return { enabled, items, loading, error, updatedAt, toggle, refresh, gcDays, setGcDays, counts };
+  return { enabled, items, loading, error, updatedAt, toggle, refresh, counts };
 }
