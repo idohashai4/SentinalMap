@@ -1,4 +1,4 @@
-// Geolocations published on Vidit (vidit.app) in the last 48 hours, through the
+// Geolocations from Vidit (vidit.app) that took place or were added in the last 48 hours, through the
 // app's own /api/vidit function, shaped like the other live items.
 import { supabase } from "@/api/base44Client";
 
@@ -15,19 +15,31 @@ export async function fetchVidit(query = "") {
   const q = (query || "").trim().toLowerCase();
   return (body.items || [])
     .filter((e) => !q || [e.title, ...(e.conflicts || []), ...(e.tags || [])].join(" ").toLowerCase().includes(q))
-    .map((e) => ({
-      id: `vidit-${e.id}`,
-      group: "mts",
-      color: VIDIT_COLOR,
-      lat: e.lat,
-      lon: e.lon,
-      title: e.title || "גיאולוקציה",
-      summary: "",
-      detail: [...(e.conflicts || []), e.analyst && `גיאולוקציה: @${e.analyst}`].filter(Boolean).join(" · "),
-      // Only the day is known: it sorts after reports from that day that carry an exact time.
-      time: `${e.date}T00:00:00Z`,
-      dateOnly: true,
-      sourceName: "Vidit",
-      sourceUrl: e.url,
-    }));
+    .map((e) => {
+      const when = !e.date
+        ? "תאריך האירוע לא ידוע"
+        : e.date < new Date(Date.now() - 48 * 3600 * 1000).toISOString().slice(0, 10)
+          ? `קרה ב-${e.date}`
+          : "";
+      return {
+        id: `vidit-${e.id}`,
+        group: "mts",
+        color: VIDIT_COLOR,
+        lat: e.lat,
+        lon: e.lon,
+        title: e.title || "גיאולוקציה",
+        summary: "",
+        detail: [
+          e.draft && "זיהוי אוטומטי, לא נבדק",
+          ...(e.conflicts || []),
+          e.analyst && `גיאולוקציה: @${e.analyst}`,
+          when && (e.recentlyAdded ? `${when} · נוסף למאגר ב-48 השעות האחרונות` : when),
+        ].filter(Boolean).join(" · "),
+        // Only the day is known: it sorts after reports from that day that carry an exact time.
+        time: e.date ? `${e.date}T00:00:00Z` : null,
+        dateOnly: true,
+        sourceName: e.draft ? "Vidit · זיהוי אוטומטי" : "Vidit",
+        sourceUrl: e.url,
+      };
+    });
 }
