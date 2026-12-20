@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchEarthquakes, fetchNaturalEvents } from "@/lib/liveFeeds";
 import { fetchMonitorSituationConflicts } from "@/lib/monitorSituationFeed";
 import { fetchGeoConfirmed } from "@/lib/geoconfirmedFeed";
+import { fetchVidit } from "@/lib/viditFeed";
 
 const EMPTY = { quakes: false, nature: false, mts: false };
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
@@ -20,15 +21,18 @@ export default function useLiveLayers() {
   // failing still shows the other.
   const loadLiveUpdatesRef = useRef(null);
   loadLiveUpdatesRef.current = async (area) => {
-    const [mts, gc] = await Promise.allSettled([
-      fetchMonitorSituationConflicts(area),
-      fetchGeoConfirmed(area),
-    ]);
-    if (mts.status === "rejected" && gc.status === "rejected") throw mts.reason;
-    const a = mts.status === "fulfilled" ? mts.value : [];
-    const b = gc.status === "fulfilled" ? gc.value : [];
-    setCounts({ mts: mts.status === "fulfilled" ? a.length : null, gc: gc.status === "fulfilled" ? b.length : null });
-    return [...a, ...b].sort((x, y) => new Date(y.time || 0) - new Date(x.time || 0));
+    const sources = [
+      ["mts", fetchMonitorSituationConflicts],
+      ["gc", fetchGeoConfirmed],
+      ["vidit", fetchVidit],
+    ];
+    // Every source is optional: one failing still shows the others.
+    const results = await Promise.allSettled(sources.map(([, fetcher]) => fetcher(area)));
+    if (results.every((r) => r.status === "rejected")) throw results[0].reason;
+    setCounts(Object.fromEntries(sources.map(([key], i) => [key, results[i].status === "fulfilled" ? results[i].value.length : null])));
+    return results
+      .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
+      .sort((x, y) => new Date(y.time || 0) - new Date(x.time || 0));
   };
 
   const load = useCallback(async (groupId, area) => {

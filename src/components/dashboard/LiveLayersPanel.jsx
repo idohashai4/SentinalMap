@@ -64,9 +64,9 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
                 )}
                 {group.id === "mts" && (
                   <div className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/70">
-                    {live.counts && (live.counts.mts !== undefined || live.counts.gc !== undefined) && (
+                    {live.counts && Object.keys(live.counts).length > 0 && (
                       <span className="text-foreground/50">
-                        MTS {live.counts.mts ?? "✕"} · GC {live.counts.gc ?? "✕"}
+                        MTS {live.counts.mts ?? "✕"} · GeoConfirmed {live.counts.gc ?? "✕"} · Vidit {live.counts.vidit ?? "✕"}
                       </span>
                     )}
                   </div>

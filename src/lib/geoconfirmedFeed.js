@@ -6,7 +6,7 @@ export const GEOCONFIRMED_COLOR = "#f97316";
 
 const ORIGIN = { UAV: "רחפן", SAT: "לוויין", VID: "סרטון", PIC: "תמונה", ARTY: "ארטילריה" };
 
-// The last 3 days, the same window as Monitor the Situation.
+// The last 48 hours.
 export async function fetchGeoConfirmed(query = "") {
   const { data } = await supabase.auth.getSession();
   const res = await fetch("/api/geoconfirmed", {

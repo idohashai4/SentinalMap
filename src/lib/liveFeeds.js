@@ -18,10 +18,10 @@ export const LIVE_GROUPS = [
     id: "mts",
     label: "עדכונים בזמן אמת",
     color: "#22d3ee",
-    source: "Monitor the Situation + GeoConfirmed",
-    hint: "דיווחי עימות, ואירועים מאומתים עם מיקום מדויק מ-GeoConfirmed",
+    source: "Monitor the Situation + GeoConfirmed + Vidit",
+    hint: "דיווחי עימות, וגיאולוקציות מאומתות מ-GeoConfirmed ו-Vidit מ-48 השעות האחרונות",
     searchable: true,
-    filterHint: "תכלת: Monitor the Situation · כתום: GeoConfirmed (מאומת מתיעוד)"
+    filterHint: "תכלת: Monitor the Situation · כתום: GeoConfirmed · ירוק: Vidit"
   }
 ];
 

@@ -1,4 +1,4 @@
-// GET /api/geoconfirmed  ->  { items: [...], fetchedAt }  (the last 3 days, like Monitor the Situation)
+// GET /api/geoconfirmed  ->  { items: [...], fetchedAt }  (the last 48 hours)
 //
 // Recent geolocated events from GeoConfirmed's public API
 // (https://geoconfirmed.org/scalar/v1), which they offer for research and
@@ -9,7 +9,7 @@ import { isAllowedUser } from "./_auth.js";
 const EXPORT = "https://geoconfirmed.org/api/Map/export/csv";
 const USER_AGENT = "SentinelPulse/1.0 (private research map)";
 const CACHE_MS = 15 * 60 * 1000;
-const cache = new Map(); // days -> { at, items }
+let cache = null; // { at, items }
 
 // Semicolon-separated, with "quoted" fields and "" for a quote inside one.
 function parseCsv(text, delimiter = ";") {
@@ -61,13 +61,14 @@ export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "Method not allowed" });
   if (!(await isAllowedUser(req))) return res.status(401).json({ error: "Sign in required" });
 
-  const days = 3;
-  const hit = cache.get(days);
+  const hit = cache;
   if (hit && Date.now() - hit.at < CACHE_MS) {
     return res.status(200).json({ items: hit.items, fetchedAt: new Date(hit.at).toISOString() });
   }
 
-  const start = new Date(Date.now() - days * 86400000);
+  // GeoConfirmed records only the day of an event, so "48 hours" means every
+  // event dated on or after the day that was 48 hours ago.
+  const start = new Date(Date.now() - 48 * 3600 * 1000);
   start.setUTCHours(0, 0, 0, 0);
   try {
     const r = await fetch(`${EXPORT}?start=${encodeURIComponent(start.toISOString())}`, {
@@ -82,7 +83,7 @@ export default async function handler(req, res) {
       .filter((x) => x && x.date >= start.toISOString().slice(0, 10) && x.date <= latest)
       .sort((a, b) => b.date.localeCompare(a.date));
     const at = Date.now();
-    cache.set(days, { at, items });
+    cache = { at, items };
     return res.status(200).json({ items, fetchedAt: new Date(at).toISOString() });
   } catch (e) {
     if (hit) return res.status(200).json({ items: hit.items, fetchedAt: new Date(hit.at).toISOString(), stale: true });

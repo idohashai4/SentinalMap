@@ -11,6 +11,9 @@
     },
     "api/geoconfirmed.js": {
       "maxDuration": 20
+    },
+    "api/vidit.js": {
+      "maxDuration": 20
     }
   },
   "headers": [
