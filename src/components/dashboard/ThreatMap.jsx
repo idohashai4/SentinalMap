@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-draw/dist/leaflet.draw.css";
 import "leaflet-draw";
 import { format } from "date-fns";
-import { Satellite, Map, Globe, Maximize2, Minimize2 } from "lucide-react";
+import { Satellite, Map, MapPin, Globe, Maximize2, Minimize2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { confirmDelete } from "@/components/ui/confirm";
@@ -161,10 +161,9 @@ function DrawControl({ onShapeCreated, suppressDrawRef }) {
   useEffect(() => {
     if (!map) return;
 
-    const drawnItems = new L.FeatureGroup().addTo(map);
-
     const drawControl = new L.Control.Draw({
-      edit: { featureGroup: drawnItems },
+      // Saved shapes are edited and deleted from their own panel.
+      edit: false,
       draw: {
         polygon: { shapeOptions: { color: "#3b82f6", fillOpacity: 0.3 } },
         rectangle: { showArea: false, shapeOptions: { color: "#f59e0b", fillOpacity: 0.3 } },
@@ -186,7 +185,6 @@ function DrawControl({ onShapeCreated, suppressDrawRef }) {
     return () => {
       map.off(L.Draw.Event.CREATED, onCreated);
       map.removeControl(drawControl);
-      map.removeLayer(drawnItems);
     };
   }, [map]);
 
@@ -466,13 +464,13 @@ export default function ThreatMap({
     <div className="relative w-full h-full rounded-lg overflow-hidden border border-border">
       {/* Top controls */}
       <div className="absolute top-2 left-14 right-2 z-[1000] flex flex-col gap-2 pointer-events-none">
-      <div className="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
-        <div className="bg-black/70 backdrop-blur-sm border border-white/10 rounded-md px-3 py-1.5 flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-chart-3 animate-pulse" />
-          <span className="hidden sm:inline text-xs font-mono text-white/60 uppercase">מפת מחקר</span>
-          <span className="text-xs font-mono text-primary font-semibold">{visiblePoints.filter(p => p.latitude && p.longitude).length}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div data-map-overlay title="נקודות מוצגות על המפה, לפי הנושאים שנבחרו" className="pointer-events-auto bg-black/70 border border-white/10 rounded-md px-2.5 py-1.5 flex items-center gap-1.5 text-xs text-white/80" dir="rtl">
+          <MapPin className="w-3 h-3 text-primary" />
+          <span className="font-semibold">{visiblePoints.filter(p => p.latitude && p.longitude).length}</span>
+          <span className="hidden sm:inline">נקודות מוצגות</span>
         </div>
-        <div className="flex gap-1 flex-wrap justify-end items-center">
+        <div data-map-overlay className="pointer-events-auto flex gap-1 flex-wrap justify-end items-center">
           {[
             { id: "satellite",    label: "SAT",    icon: <Satellite className="w-3 h-3" /> },
             { id: "street",       label: "MAP",    icon: <Map className="w-3 h-3" /> },
@@ -498,7 +496,7 @@ export default function ThreatMap({
         </div>
       </div>
 
-      <div className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto">
+      <div data-map-overlay className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto">
         <ResearcherTool ref={researcherRef} mapRef={mapRef} suppressDrawRef={suppressDrawRef} tileMode={tileMode} shapes={filteredShapes} pois={visiblePoints} placeLabels={placeLabels} />
         <TranslationTool mapRef={mapRef} suppressDrawRef={suppressDrawRef} />
         <CoordinateJump mapRef={mapRef} researcherRef={researcherRef} />

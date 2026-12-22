@@ -5,6 +5,10 @@ import { videoEmbed } from "@/lib/videoEmbed";
 import XVideo from "./XVideo";
 import { confirmDelete } from "@/components/ui/confirm";
 
+const siteName = (href) => {
+  try { return new URL(href).hostname.replace(/^www\./, ""); } catch (e) { return href; }
+};
+
 export default function LayerNoteItem({ note, onDeleted }) {
   const remove = async () => {
     const what = (note.title || note.text || note.url || "").trim();
@@ -21,7 +25,7 @@ export default function LayerNoteItem({ note, onDeleted }) {
     <div className="group rounded-md border border-white/10 bg-white/[0.03] p-2.5">
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
-          {note.title && (
+          {note.title && note.kind !== "link" && (
             <p className="text-xs font-mono font-semibold text-white/80 mb-1" dir="auto">{note.title}</p>
           )}
 
@@ -30,15 +34,13 @@ export default function LayerNoteItem({ note, onDeleted }) {
           )}
 
           {note.kind === "link" && url && (
-            <a
-              href={linkHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1 text-xs font-mono text-cyan-400 hover:text-cyan-300 break-all"
-              dir="auto"
-            >
-              <ExternalLink className="w-3 h-3 shrink-0" />
-              <span className="truncate">{note.title || url}</span>
+            <a href={linkHref} target="_blank" rel="noopener noreferrer" className="group/link block">
+              <span className="block text-xs font-semibold leading-relaxed text-cyan-400 group-hover/link:text-cyan-300 break-words" dir="auto">
+                {note.title || url}
+              </span>
+              <span className="mt-0.5 flex items-center gap-1 text-[11px] text-white/45" dir="ltr">
+                <ExternalLink className="w-3 h-3 shrink-0" /> {siteName(linkHref)}
+              </span>
             </a>
           )}
 

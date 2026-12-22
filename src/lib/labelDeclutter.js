@@ -54,10 +54,13 @@ export class LabelDeclutter {
     this.items = [];
     this.boundsCache = new Map();
     this.scheduled = false;
-    this.onMove = () => this.schedule();
+    this.onMove = () => { this.schedule(); this.scheduleSoon(); };
+    // Point markers appearing, leaving or regrouping: names make room for them.
+    this.onMarkers = (e) => { if (e.layer instanceof L.Marker && e.layer.options.pane !== PANE) this.scheduleSoon(); };
     this.onZoomStart = () => { map.getPane(PANE).style.opacity = "0"; };
     map.on("moveend zoomend resize", this.onMove);
     map.on("zoomstart", this.onZoomStart);
+    map.on("layeradd layerremove", this.onMarkers);
     // Widths measured before the font arrives would be wrong: place names again then.
     document.fonts?.ready.then(() => this.schedule());
   }
@@ -65,6 +68,8 @@ export class LabelDeclutter {
   destroy() {
     this.map.off("moveend zoomend resize", this.onMove);
     this.map.off("zoomstart", this.onZoomStart);
+    this.map.off("layeradd layerremove", this.onMarkers);
+    clearTimeout(this.soon);
     this.group.remove();
   }
 
@@ -108,6 +113,22 @@ export class LabelDeclutter {
     this.schedule();
   }
 
+  // Once more after markers have finished their own animation.
+  scheduleSoon() {
+    clearTimeout(this.soon);
+    this.soon = setTimeout(() => this.schedule(), 350);
+  }
+
+  // On-screen boxes the names must not cover, relative to the map.
+  occupied(selector) {
+    const box = this.map.getContainer().getBoundingClientRect();
+    const root = this.map.getContainer().parentElement || this.map.getContainer();
+    return [...root.querySelectorAll(selector)].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x0: r.left - box.left, x1: r.right - box.left, y0: r.top - box.top, y1: r.bottom - box.top };
+    }).filter((r) => r.x1 > r.x0 && r.y1 > r.y0);
+  }
+
   schedule() {
     if (this.scheduled) return;
     this.scheduled = true;
@@ -139,17 +160,32 @@ export class LabelDeclutter {
     }
     candidates.sort((a, b) => (a.item.kind === b.item.kind ? b.area - a.area : a.item.kind === "place" ? -1 : 1));
 
+    const controls = this.occupied("[data-map-overlay], .leaflet-control");
+    const markers = this.occupied(".leaflet-marker-pane .leaflet-marker-icon");
+    const meets = (a, b, right = 0) => a.x0 < b.x1 + right + GAP && a.x1 + right + GAP > b.x0 && a.y0 < b.y1 + GAP && a.y1 + GAP > b.y0;
+
     const placed = [];
     for (const c of candidates) {
       const w = textWidth(c.item.text, c.item.font) + c.item.pad;
-      const box = { x0: c.pt.x - w / 2, x1: c.pt.x + w / 2, y0: c.pt.y - c.item.height / 2, y1: c.pt.y + c.item.height / 2 };
+      const h = c.item.height;
+      const at = (dx, dy) => ({ x0: c.pt.x + dx - w / 2, x1: c.pt.x + dx + w / 2, y0: c.pt.y + dy - h / 2, y1: c.pt.y + dy + h / 2 });
+      let box = at(0, 0);
+      let shift = [0, 0];
       if (box.x1 < 0 || box.x0 > size.x || box.y1 < 0 || box.y0 > size.y) continue;
+      if (controls.some((o) => meets(box, o))) continue;      // under a button: shown once the map moves
       // Every name keeps room on its right for a badge it may get later.
-      const hit = placed.find((p) =>
-        box.x0 < p.box.x1 + BADGE_W + GAP && box.x1 + BADGE_W + GAP > p.box.x0 &&
-        box.y0 < p.box.y1 + GAP && box.y1 + GAP > p.box.y0);
-      if (hit) hit.members.push(c.item);
-      else placed.push({ ...c, box, members: [] });
+      const hit = placed.find((p) => meets(box, p.box, BADGE_W));
+      if (hit) { hit.members.push(c.item); continue; }
+      // On top of a point marker: step above, below or beside it if there is room.
+      if (markers.some((o) => meets(box, o))) {
+        const far = w / 2 + 24;
+        const free = [[0, -26], [0, 26], [0, -38], [0, 38], [far, 0], [-far - BADGE_W, 0]].find(([dx, dy]) => {
+          const b = at(dx, dy);
+          return !markers.some((o) => meets(b, o)) && !controls.some((o) => meets(b, o)) && !placed.some((p) => meets(b, p.box, BADGE_W));
+        });
+        if (free) { shift = free; box = at(...free); }
+      }
+      placed.push({ ...c, box, shift, members: [] });
     }
 
     this.group.clearLayers();
@@ -170,7 +206,7 @@ export class LabelDeclutter {
       pane: PANE,
       interactive: false,
       keyboard: false,
-      icon: L.divIcon({ className: "map-label-anchor", html, iconSize: [0, 0], iconAnchor: [0, 0] }),
+      icon: L.divIcon({ className: "map-label-anchor", html, iconSize: [0, 0], iconAnchor: [-p.shift[0], -p.shift[1]] }),
     });
     if (members.length) {
       marker.on("add", () => {

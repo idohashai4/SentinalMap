@@ -53,12 +53,12 @@ export function ShapeSaveDialog({ open, shapeType, onSave, onCancel, availableLa
             <input autoFocus dir="auto" value={label} onChange={(e) => setLabel(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSave()}
               placeholder="למשל: אזור חיץ, מחנה, מוצב"
-              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder-white/30 font-mono focus:outline-none focus:border-blue-500/60" />
+              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder-white/30 font-mono focus:outline-none focus:border-primary/60" />
           </div>
           <div>
             <label className="text-xs font-mono text-white/50 uppercase block mb-1.5">שכבה</label>
             <select value={layerName} onChange={(e) => setLayerName(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-blue-500/60">
+              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-primary/60">
               {layerOptions.map(l => <option key={l} value={l} style={{ background: "#0f172a" }}>{l}</option>)}
             </select>
           </div>
@@ -70,7 +70,7 @@ export function ShapeSaveDialog({ open, shapeType, onSave, onCancel, availableLa
         <div className="flex gap-2 mt-5">
           <button onClick={onCancel} className="flex-1 py-2 rounded-md bg-white/5 text-white/60 text-xs font-mono hover:bg-white/10 transition-colors">ביטול</button>
           <button onClick={handleSave} disabled={!canSave}
-            className={`flex-1 py-2 rounded-md text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors ${canSave ? "bg-blue-600 hover:bg-blue-500" : "bg-blue-600/30 cursor-not-allowed"}`}>
+            className={`flex-1 py-2 rounded-md text-primary-foreground text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors ${canSave ? "bg-primary hover:bg-primary/90" : "bg-primary/30 cursor-not-allowed"}`}>
             <Save className="w-3.5 h-3.5" /> שמור
           </button>
         </div>
@@ -116,7 +116,7 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
       <div className="relative z-10 bg-[#0f172a] border border-white/10 rounded-xl p-5 w-80 shadow-2xl">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-mono font-bold text-white uppercase flex items-center gap-2">
-            <Pencil className="w-4 h-4 text-blue-400" /> עריכת {SHAPE_NAMES[shape.shape_type] || "צורה"}
+            <Pencil className="w-4 h-4 text-primary" /> עריכת {SHAPE_NAMES[shape.shape_type] || "צורה"}
           </h3>
           <button onClick={onCancel} className="text-white/40 hover:text-white/80 transition-colors"><X className="w-4 h-4" /></button>
         </div>
@@ -126,12 +126,12 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
             <input autoFocus dir="auto" value={label} onChange={(e) => setLabel(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && canSave && onSave(payload())}
               placeholder="שם הצורה"
-              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder-white/30 font-mono focus:outline-none focus:border-blue-500/60" />
+              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white placeholder-white/30 font-mono focus:outline-none focus:border-primary/60" />
           </div>
           <div>
             <label className="text-xs font-mono text-white/50 uppercase block mb-1.5">שכבה</label>
             <select value={layerName} onChange={(e) => setLayerName(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-blue-500/60">
+              className="w-full bg-white/5 border border-white/10 rounded-md px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-primary/60">
               {layerOptions.map(l => <option key={l} value={l} style={{ background: "#0f172a" }}>{l}</option>)}
             </select>
           </div>
@@ -147,7 +147,7 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
           </button>
           <button onClick={onCancel} className="flex-1 py-2 rounded-md bg-white/5 text-white/60 text-xs font-mono hover:bg-white/10 transition-colors">ביטול</button>
           <button onClick={() => onSave(payload())} disabled={!canSave}
-            className={`flex-1 py-2 rounded-md text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors ${canSave ? "bg-blue-600 hover:bg-blue-500" : "bg-blue-600/30 cursor-not-allowed"}`}>
+            className={`flex-1 py-2 rounded-md text-primary-foreground text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors ${canSave ? "bg-primary hover:bg-primary/90" : "bg-primary/30 cursor-not-allowed"}`}>
             <Save className="w-3.5 h-3.5" /> שמור
           </button>
         </div>

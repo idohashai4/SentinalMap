@@ -26,7 +26,7 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
             onClick={() => onChange({ fillType: id })}
             className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md border text-xs font-mono transition-colors ${
               fillType === id
-                ? "bg-blue-600 border-blue-500 text-white"
+                ? "bg-primary border-primary text-primary-foreground"
                 : "bg-white/5 border-white/10 text-white/50 hover:text-white/80"
             }`}
           >
@@ -52,7 +52,7 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="חיפוש מדינה או ארגון"
-            className="w-full bg-white/5 border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-blue-500/60"
+            className="w-full bg-white/5 border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-primary/60"
           />
           <div className="grid grid-cols-5 gap-1.5 max-h-40 overflow-y-auto pe-1">
             {results.map((f) => (
@@ -62,7 +62,7 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
                 title={f.label}
                 onClick={() => onChange({ flag: f.id })}
                 className={`rounded-md border p-0.5 transition-all ${
-                  flag === f.id ? "border-blue-400 ring-1 ring-blue-400" : "border-white/10 hover:border-white/40"
+                  flag === f.id ? "border-primary ring-1 ring-primary" : "border-white/10 hover:border-white/40"
                 }`}
               >
                 <img src={flagUrl(f.id, 80)} alt={f.label} loading="lazy"

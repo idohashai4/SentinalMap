@@ -116,7 +116,7 @@ export default function PointEditDialog({ poi, topics = [], onClose, onSaved }) 
         <button
           onClick={handleSave}
           disabled={saving}
-          className="w-full py-2 rounded-md bg-primary hover:bg-primary/90 text-white text-xs font-mono font-semibold transition-colors flex items-center justify-center gap-2"
+          className="w-full py-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-mono font-semibold transition-colors flex items-center justify-center gap-2"
         >
           {saving ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> שומר...</> : <><Save className="w-3.5 h-3.5" /> שמור שינויים</>}
         </button>

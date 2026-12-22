@@ -9,7 +9,7 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
   const [areas, setAreas] = useState({});
 
   return (
-    <PanelSection icon={Radio} title="שכבות חיות" accent="chart4" bodyClassName="p-2.5 space-y-2">
+    <PanelSection foldKey="live" icon={Radio} title="שכבות חיות" accent="chart4" bodyClassName="p-2.5 space-y-2">
       {LIVE_GROUPS.map((group) => {
         const on = live.enabled[group.id];
         const loading = live.loading[group.id];

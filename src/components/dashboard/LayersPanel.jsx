@@ -44,6 +44,8 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
     <PanelSection
       dir="rtl"
       icon={Layers}
+      foldKey="layers"
+      overMap
       title="שכבות"
       accent="chart4"
       className={`lg:min-w-[210px] lg:max-w-[250px] lg:bg-card/90 lg:backdrop-blur-sm ${className}`}

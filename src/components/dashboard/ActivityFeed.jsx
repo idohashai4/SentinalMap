@@ -38,7 +38,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
 
   return (
     <>
-      <ScrollArea dir="rtl" className="h-[300px] lg:h-[340px]">
+      <ScrollArea dir="rtl" className="h-[340px] lg:h-[420px]">
         <div className="space-y-2 pe-2">
           <AnimatePresence>
             {pois.map((poi, i) => (
@@ -47,7 +47,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 10 }}
-                transition={{ delay: i * 0.04 }}
+                transition={{ delay: Math.min(i, 8) * 0.03 }}
                 className="group relative border border-border/40 border-s-2 bg-muted/20 hover:bg-muted/40 rounded-md p-3 transition-all"
                 style={{ borderInlineStartColor: poi.marker_color || "#3b82f6" }}
               >
@@ -123,12 +123,14 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                     )}
                     <button
                       onClick={() => setEditPoi(poi)}
+                      title="ערוך נקודה"
                       className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10 transition-all"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setConfirmId(poi.id)}
+                      title="מחק נקודה"
                       className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-400/10 transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

@@ -48,7 +48,7 @@ export default function MapPinPicker({ color = "#ef4444", center, onConfirm, onC
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-red-400" />
+            <MapPin className="w-4 h-4 text-primary" />
             <span className="text-sm font-mono font-bold text-white">לחץ על המפה לסימון מיקום</span>
           </div>
           <button onClick={onClose} className="text-white/40 hover:text-white/80 transition-colors">
@@ -97,7 +97,7 @@ export default function MapPinPicker({ color = "#ef4444", center, onConfirm, onC
           <button
             onClick={handleConfirm}
             disabled={!pinned}
-            className="flex-1 py-2 rounded-md bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            className="flex-1 py-2 rounded-md bg-primary hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed text-primary-foreground text-xs font-mono font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Check className="w-3.5 h-3.5" /> אשר מיקום
           </button>

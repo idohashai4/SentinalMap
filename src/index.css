@@ -11,8 +11,8 @@
     --card-foreground: 210 40% 96%;
     --popover: 222 47% 9%;
     --popover-foreground: 210 40% 96%;
-    --primary: 0 84% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 189 94% 43%;
+    --primary-foreground: 222 47% 6%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 96%;
     --muted: 217 33% 14%;
@@ -23,7 +23,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 217 33% 20%;
     --input: 217 33% 20%;
-    --ring: 0 84% 60%;
+    --ring: 189 94% 43%;
     --chart-1: 0 84% 60%;
     --chart-2: 38 92% 50%;
     --chart-3: 142 71% 45%;
@@ -32,12 +32,12 @@
     --radius: 0.5rem;
     --sidebar-background: 222 47% 6%;
     --sidebar-foreground: 210 40% 96%;
-    --sidebar-primary: 0 84% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 189 94% 43%;
+    --sidebar-primary-foreground: 222 47% 6%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 20%;
-    --sidebar-ring: 0 84% 60%;
+    --sidebar-ring: 189 94% 43%;
     --font-mono: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
     --font-code: 'JetBrains Mono', ui-monospace, monospace;
     --font-sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
@@ -50,8 +50,8 @@
     --card-foreground: 210 40% 96%;
     --popover: 222 47% 9%;
     --popover-foreground: 210 40% 96%;
-    --primary: 0 84% 60%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 189 94% 43%;
+    --primary-foreground: 222 47% 6%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 96%;
     --muted: 217 33% 14%;
@@ -62,7 +62,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 217 33% 20%;
     --input: 217 33% 20%;
-    --ring: 0 84% 60%;
+    --ring: 189 94% 43%;
     --chart-1: 0 84% 60%;
     --chart-2: 38 92% 50%;
     --chart-3: 142 71% 45%;
@@ -70,12 +70,12 @@
     --chart-5: 262 83% 58%;
     --sidebar-background: 222 47% 6%;
     --sidebar-foreground: 210 40% 96%;
-    --sidebar-primary: 0 84% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 189 94% 43%;
+    --sidebar-primary-foreground: 222 47% 6%;
     --sidebar-accent: 217 33% 17%;
     --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 20%;
-    --sidebar-ring: 0 84% 60%;
+    --sidebar-ring: 189 94% 43%;
   }
 }
 
@@ -184,8 +184,8 @@
   min-width: 20px;
   height: 16px;
   line-height: 16px;
-  background: hsl(var(--primary));
-  color: #fff;
+  background: #e2e8f0;
+  color: #0f172a;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;

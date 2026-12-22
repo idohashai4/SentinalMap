@@ -1,15 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Globe2, MapPin, Tag, Clock, Activity } from "lucide-react";
+import { Globe2, Activity } from "lucide-react";
 
 import ThreatMap from "@/components/dashboard/ThreatMap";
-import PointEntry from "@/components/dashboard/PointEntry";
-import ActivityFeed from "@/components/dashboard/ActivityFeed";
-import PanelSection from "@/components/dashboard/PanelSection";
-import PlaceLabelsPanel from "@/components/dashboard/PlaceLabelsPanel";
-import PointTimeline from "@/components/dashboard/PointTimeline";
+import PointsPanel from "@/components/dashboard/PointsPanel";
 import LayersPanel from "@/components/dashboard/LayersPanel";
 import TopicsPanel from "@/components/dashboard/TopicsPanel";
 import LiveLayersPanel from "@/components/dashboard/LiveLayersPanel";
@@ -221,10 +216,6 @@ export default function Dashboard() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-chart-3 animate-pulse" />
-          <span className="text-xs font-mono text-muted-foreground hidden sm:inline">SYSTEM ACTIVE</span>
-        </div>
       </header>
 
       {/* Main Content */}
@@ -320,6 +311,16 @@ export default function Dashboard() {
               onChanged={() => {refreshTopics();refreshPoints();}} />
             
 
+            <PointsPanel
+              pois={pois}
+              topics={topics}
+              placeLabels={placeLabels}
+              mapCenter={mapCenter || focusCoords || null}
+              onSelectPoint={handleSelectPoint}
+              onPointsChanged={refreshPoints}
+              onTopicsChanged={refreshTopics}
+              onLabelsChanged={refreshLabels} />
+
             <LiveLayersPanel
               live={live}
               savedIds={savedLiveIds}
@@ -339,44 +340,6 @@ export default function Dashboard() {
               
             </div>
 
-            <PanelSection icon={MapPin} title="הוספה וחקר" bodyClassName="p-0">
-              <Tabs dir="rtl" defaultValue="point" className="w-full">
-                <TabsList className="w-full h-auto p-1 bg-muted/30 border-b border-border/60 rounded-none gap-1">
-                  <TabsTrigger value="point" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
-                    <MapPin className="w-3 h-3" /> נקודה
-                  </TabsTrigger>
-                  <TabsTrigger value="labels" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
-                    <Tag className="w-3 h-3" /> תוויות
-                  </TabsTrigger>
-                  <TabsTrigger value="timeline" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
-                    <Clock className="w-3 h-3" /> ציר זמן
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="point" className="mt-0 p-3">
-                  <PointEntry
-                    topics={topics}
-                    mapCenter={mapCenter || (focusCoords ? focusCoords : null)}
-                    onCreated={refreshPoints}
-                    onTopicCreated={refreshTopics} />
-                  
-                </TabsContent>
-                <TabsContent value="labels" className="mt-0 p-3">
-                  <PlaceLabelsPanel labels={placeLabels} onChanged={refreshLabels} />
-                </TabsContent>
-                <TabsContent value="timeline" className="mt-0 p-3">
-                  <PointTimeline pois={pois} onFocus={handleSelectPoint} />
-                </TabsContent>
-              </Tabs>
-            </PanelSection>
-
-            <PanelSection icon={Clock} title="נקודות אחרונות" accent="chart4" bodyClassName="p-2.5">
-              <ActivityFeed
-                pois={pois}
-                topics={topics}
-                onSelectPoint={handleSelectPoint}
-                onChanged={refreshPoints} />
-              
-            </PanelSection>
           </div>
         </div>
       </div>

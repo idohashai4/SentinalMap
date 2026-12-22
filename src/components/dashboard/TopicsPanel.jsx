@@ -53,6 +53,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
   return (
     <PanelSection
       icon={Folder}
+      foldKey="topics"
       title="נושאים / תיקיות"
       accent="chart2"
       className={className}
