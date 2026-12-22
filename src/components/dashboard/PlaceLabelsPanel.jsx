@@ -78,7 +78,7 @@ export default function PlaceLabelsPanel({ labels = [], onChanged }) {
         </button>
       </form>
 
-      <div className="space-y-1 max-h-56 overflow-y-auto">
+      <div className="space-y-1 lg:max-h-56 lg:overflow-y-auto">
         {labels.length === 0 && <p className="text-[11px] font-mono text-foreground/60 italic px-1">אין תוויות</p>}
         {labels.map((l) => (
           <div key={l.id} className="group flex items-center gap-2 px-2 py-1 rounded-md bg-muted/20 border border-border/40">

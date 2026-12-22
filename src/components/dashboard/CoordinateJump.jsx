@@ -67,6 +67,7 @@ export default function CoordinateJump({ mapRef, researcherRef }) {
     });
     markerRef.current = marker;
     map.flyTo([coords.lat, coords.lng], Math.max(map.getZoom(), 15), { duration: 1.2 });
+    if (window.matchMedia("(max-width: 1023px)").matches) setOpen(false); // it would cover the target
     map.once("moveend", () => markerRef.current === marker && marker.openPopup());
   };
 

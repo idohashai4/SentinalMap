@@ -31,7 +31,7 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         transition={{ type: "spring", damping: 28, stiffness: 280 }}
-        className="absolute top-0 right-0 h-full w-full max-w-[400px] bg-[#0f172a] border-l border-white/10 shadow-2xl flex flex-col"
+        className="absolute top-0 right-0 h-full w-full max-w-[400px] bg-[#0f172a] border-l border-white/10 shadow-2xl flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
       >
         <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <Info className="w-4 h-4 text-cyan-400 shrink-0" />
@@ -58,7 +58,7 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
             </button>
           )}
           <span className="text-[11px] font-mono text-white/30 shrink-0">{notes.length}</span>
-          <button onClick={onClose} className="text-white/40 hover:text-white/80 transition-colors shrink-0">
+          <button onClick={onClose} className="-m-2 p-2 text-white/40 hover:text-white/80 transition-colors shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>

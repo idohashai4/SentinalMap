@@ -22,7 +22,7 @@ export default function PointTimeline({ pois = [], onFocus }) {
   }
 
   return (
-    <div className="max-h-[420px] overflow-y-auto pe-1 space-y-3">
+    <div className="lg:max-h-[420px] lg:overflow-y-auto pe-1 space-y-3">
       {days.map((group) => (
         <div key={group.day}>
           <p className="text-[11px] font-mono font-semibold uppercase text-muted-foreground mb-1">{group.day}</p>

@@ -139,6 +139,35 @@
   }
 }
 
+/* Phone layout: map to the edges, tab bar at the bottom (PhoneSheet.jsx). */
+:root {
+  --sheet-bar: calc(4.125rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 1023px) {
+  .leaflet-top {
+    top: env(safe-area-inset-top);
+  }
+  .leaflet-left {
+    left: env(safe-area-inset-left);
+  }
+  .leaflet-bottom {
+    bottom: 1rem; /* the sheet's round corners overlap the map by this much */
+  }
+  .leaflet-touch .leaflet-draw-toolbar a {
+    /* larger to touch; the icon sheet stays aligned inside the border */
+    width: 36px;
+    height: 36px;
+    border: 3px solid #fff;
+    background-clip: padding-box;
+  }
+  /* iPhones zoom the page into any field with smaller text. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 /* Names on the map, placed without overlap (see src/lib/labelDeclutter.js) */
 .leaflet-labelsPane-pane {
   transition: opacity 0.15s;

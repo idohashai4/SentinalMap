@@ -20,7 +20,7 @@ export default function LiveReportPanel({ item, onClose }) {
   return createPortal(
     <div className="fixed inset-0 z-[9999]">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <aside className="absolute top-0 right-0 h-full w-full max-w-[440px] bg-[#0f172a] border-l border-white/10 shadow-2xl flex flex-col">
+      <aside className="absolute top-0 right-0 h-full w-full max-w-[440px] bg-[#0f172a] border-l border-white/10 shadow-2xl flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
         <div className="shrink-0 flex items-start gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <span className="w-2 h-2 mt-1.5 rotate-45 shrink-0" style={{ background: color }} />
           <div className="flex-1 min-w-0">
@@ -29,7 +29,7 @@ export default function LiveReportPanel({ item, onClose }) {
             </p>
             <h3 className="text-sm font-mono font-bold text-white leading-snug" dir="auto">{item.title}</h3>
           </div>
-          <button onClick={onClose} aria-label="סגור" className="text-white/40 hover:text-white/80 transition-colors shrink-0">
+          <button onClick={onClose} aria-label="סגור" className="-m-2 p-2 text-white/40 hover:text-white/80 transition-colors shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>

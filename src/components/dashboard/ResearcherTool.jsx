@@ -605,7 +605,7 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
             </button>
           </div>
 
-          <div className="p-3 max-h-[22rem] overflow-y-auto">
+          <div className="p-3 max-h-[min(22rem,50dvh)] overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center gap-2 py-5 text-xs font-mono text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" /> סורק את הרשת...

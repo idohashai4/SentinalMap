@@ -38,7 +38,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
 
   return (
     <>
-      <ScrollArea dir="rtl" className="h-[340px] lg:h-[420px]">
+      <ScrollArea dir="rtl" className="lg:h-[420px]">
         <div className="space-y-2 pe-2">
           <AnimatePresence>
             {pois.map((poi, i) => (
@@ -124,14 +124,14 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                     <button
                       onClick={() => setEditPoi(poi)}
                       title="ערוך נקודה"
-                      className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10 transition-all"
+                      className="w-9 h-9 lg:w-6 lg:h-6 flex items-center justify-center rounded text-muted-foreground hover:text-blue-400 hover:bg-blue-400/10 transition-all"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => setConfirmId(poi.id)}
                       title="מחק נקודה"
-                      className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-400/10 transition-all"
+                      className="w-9 h-9 lg:w-6 lg:h-6 flex items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-400/10 transition-all"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

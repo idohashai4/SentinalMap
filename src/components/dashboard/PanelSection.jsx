@@ -1,5 +1,6 @@
 import React from "react";
 import { ChevronDown } from "lucide-react";
+import useIsPhone from "@/hooks/useIsPhone";
 import usePersistedState from "@/lib/usePersistedState";
 
 const ACCENTS = {
@@ -13,7 +14,8 @@ const ACCENTS = {
 // Titled card used for every block of the research console. With `foldKey` the
 // title folds the card, and the choice is remembered in this browser.
 export default function PanelSection({ foldKey, ...props }) {
-  return foldKey ? <FoldingSection foldKey={foldKey} {...props} /> : <Section {...props} />;
+  const phone = useIsPhone();
+  return foldKey && !phone ? <FoldingSection foldKey={foldKey} {...props} /> : <Section {...props} />;
 }
 
 function FoldingSection({ foldKey, ...props }) {

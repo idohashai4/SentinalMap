@@ -26,7 +26,7 @@ export default function LiveLayerList({ items = [], savedIds = [], onFocus, onSa
   }
 
   return (
-    <div className="space-y-1 max-h-72 overflow-y-auto pe-0.5">
+    <div className="space-y-1 lg:max-h-72 lg:overflow-y-auto pe-0.5">
       {items.map((item) => {
         const color = item.color || LIVE_COLORS[item.group] || "#a855f7";
         const saved = savedIds.includes(item.id);

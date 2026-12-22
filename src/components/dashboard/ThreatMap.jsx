@@ -17,6 +17,8 @@ import TranslationTool from "./TranslationTool";
 import ResearcherTool from "./ResearcherTool";
 import CoordinateJump from "./CoordinateJump";
 import LiveLayer from "./LiveLayer";
+import BasemapMenu from "./BasemapMenu";
+import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
 import { createClusterGroup } from "@/lib/markerCluster";
 import { LabelDeclutter } from "@/lib/labelDeclutter";
@@ -312,6 +314,13 @@ function MapLabelsLayer({ subscribe, getShapes, labels }) {
   return null;
 }
 
+const BASEMAPS = [
+  { id: "satellite",    label: "SAT",    icon: <Satellite className="w-3 h-3" /> },
+  { id: "street",       label: "MAP",    icon: <Map className="w-3 h-3" /> },
+  { id: "esri_street",  label: "STREET", icon: <Globe className="w-3 h-3" /> },
+  { id: "hybrid",       label: "HYBRID", icon: <Satellite className="w-3 h-3" /> },
+];
+
 export default function ThreatMap({
   pois = [],
   topics = [],
@@ -337,8 +346,9 @@ export default function ThreatMap({
   onPoiDelete,
   onCenterChange
 }) {
+  const phone = useIsPhone();
   const [savedTileMode, setTileMode] = usePersistedState("view:basemap", "satellite");
-  const tileMode = ["satellite", "street", "esri_street", "hybrid"].includes(savedTileMode) ? savedTileMode : "satellite";
+  const tileMode = BASEMAPS.some((b) => b.id === savedTileMode) ? savedTileMode : "satellite";
   const mapRef = useRef(null);
   const researcherRef = useRef(null);
   const suppressDrawRef = useRef(false);
@@ -461,30 +471,27 @@ export default function ThreatMap({
   };
 
   return (
-    <div className="relative w-full h-full rounded-lg overflow-hidden border border-border">
+    <div className="relative isolate w-full h-full overflow-hidden lg:rounded-lg lg:border border-border">
       {/* Top controls */}
-      <div className="absolute top-2 left-14 right-2 z-[1000] flex flex-col gap-2 pointer-events-none">
+      <div className="absolute top-[calc(0.5rem+env(safe-area-inset-top))] left-[calc(3.5rem+env(safe-area-inset-left))] right-[calc(0.5rem+env(safe-area-inset-right))] z-[1000] flex justify-between gap-2 pointer-events-none lg:flex-col lg:justify-start">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div data-map-overlay title="נקודות מוצגות על המפה, לפי הנושאים שנבחרו" className="pointer-events-auto bg-black/70 border border-white/10 rounded-md px-2.5 py-1.5 flex items-center gap-1.5 text-xs text-white/80" dir="rtl">
+        <div data-map-overlay title="נקודות מוצגות על המפה, לפי הנושאים שנבחרו" className="hidden lg:flex pointer-events-auto bg-black/70 border border-white/10 rounded-md px-2.5 py-1.5 items-center gap-1.5 text-xs text-white/80" dir="rtl">
           <MapPin className="w-3 h-3 text-primary" />
           <span className="font-semibold">{visiblePoints.filter(p => p.latitude && p.longitude).length}</span>
-          <span className="hidden sm:inline">נקודות מוצגות</span>
+          <span>נקודות מוצגות</span>
         </div>
         <div data-map-overlay className="pointer-events-auto flex gap-1 flex-wrap justify-end items-center">
-          {[
-            { id: "satellite",    label: "SAT",    icon: <Satellite className="w-3 h-3" /> },
-            { id: "street",       label: "MAP",    icon: <Map className="w-3 h-3" /> },
-            { id: "esri_street",  label: "STREET", icon: <Globe className="w-3 h-3" /> },
-            { id: "hybrid",       label: "HYBRID", icon: <Satellite className="w-3 h-3" /> },
-          ].map(({ id, label, icon }) => (
-            <button key={id}
-              onClick={() => setTileMode(id)}
-              className={`flex items-center gap-1 px-2 py-1.5 lg:py-1 rounded text-xs font-mono transition-all ${tileMode === id ? "bg-primary text-primary-foreground" : "bg-black/70 text-white/60 hover:text-white border border-white/10"}`}
-            >
-              {icon} {label}
-            </button>
-          ))}
-          {onToggleFullscreen && (
+          {phone
+            ? <BasemapMenu options={BASEMAPS} value={tileMode} onChange={setTileMode} />
+            : BASEMAPS.map(({ id, label, icon }) => (
+              <button key={id}
+                onClick={() => setTileMode(id)}
+                className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-mono transition-all ${tileMode === id ? "bg-primary text-primary-foreground" : "bg-black/70 text-white/60 hover:text-white border border-white/10"}`}
+              >
+                {icon} {label}
+              </button>
+            ))}
+          {onToggleFullscreen && !phone && (
             <button
               onClick={onToggleFullscreen}
               title={isFullscreen ? "צא ממסך מלא" : "מסך מלא"}
@@ -496,7 +503,7 @@ export default function ThreatMap({
         </div>
       </div>
 
-      <div data-map-overlay className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto">
+      <div data-map-overlay className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto [&>button]:h-10 lg:[&>button]:h-auto">
         <ResearcherTool ref={researcherRef} mapRef={mapRef} suppressDrawRef={suppressDrawRef} tileMode={tileMode} shapes={filteredShapes} pois={visiblePoints} placeLabels={placeLabels} />
         <TranslationTool mapRef={mapRef} suppressDrawRef={suppressDrawRef} />
         <CoordinateJump mapRef={mapRef} researcherRef={researcherRef} />

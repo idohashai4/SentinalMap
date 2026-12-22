@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Globe2, Activity } from "lucide-react";
+import { Globe2, Activity, Folder, Layers, MapPin, Radio } from "lucide-react";
 
 import ThreatMap from "@/components/dashboard/ThreatMap";
 import PointsPanel from "@/components/dashboard/PointsPanel";
@@ -14,6 +14,8 @@ import { fetchEventSourceUrl } from "@/lib/monitorSituationFeed";
 import { LIVE_COLORS, LIVE_TOPIC } from "@/lib/liveFeeds";
 import { useToast } from "@/components/ui/use-toast";
 import { confirmDelete } from "@/components/ui/confirm";
+import PhoneSheet from "@/components/dashboard/PhoneSheet";
+import useIsPhone from "@/hooks/useIsPhone";
 import usePersistedState from "@/lib/usePersistedState";
 
 const SHAPES_LIMIT = 2000;
@@ -23,12 +25,24 @@ const fetchAllShapes = async () => {
   return Array.isArray(shapes) ? shapes : shapes?.items || [];
 };
 
+const PHONE_TABS = [
+  { id: "topics", label: "נושאים", icon: Folder },
+  { id: "points", label: "נקודות", icon: MapPin },
+  { id: "layers", label: "שכבות", icon: Layers },
+  { id: "live", label: "חי", icon: Radio },
+];
+
 export default function Dashboard() {
   const [focusCoords, setFocusCoords] = useState(null);
   const [mapCenter, setMapCenter] = useState(null);
   // Which topics and layers are shown is remembered between visits.
   const [visibleTopics, setVisibleTopics] = usePersistedState("view:topics", {});
   const [visibleLayers, setVisibleLayers] = usePersistedState("view:layers", {});
+  const phone = useIsPhone();
+  const [sheet, setSheet] = useState("closed");
+  const [phoneTab, setPhoneTab] = useState("topics");
+  // A phone shows one section at a time; a wide screen shows them all.
+  const onPhoneTab = (id) => phoneTab === id ? "" : "hidden lg:block";
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [reportItem, setReportItem] = useState(null);
   const [mapScalePct, setMapScalePct] = useState(90);
@@ -114,6 +128,10 @@ export default function Dashboard() {
 
   const handleSelectPoint = (poi) => {
     if (poi.latitude && poi.longitude) {
+      setSheet("closed");
+      // A point of a hidden topic would leave an empty map: show its topic.
+      const topic = poi.topic || "כללי";
+      setVisibleTopics((prev) => prev[topic] === true ? prev : { ...prev, [topic]: true });
       setFocusCoords({ lat: poi.latitude, lng: poi.longitude });
     }
   };
@@ -137,7 +155,10 @@ export default function Dashboard() {
     updateShapes((list) => list.filter((s) => (s.layer_name || "default") !== name));
   };
 
-  const handleFocusLive = (item) => setFocusCoords({ lat: item.lat, lng: item.lon });
+  const handleFocusLive = (item) => {
+    setSheet("closed");
+    setFocusCoords({ lat: item.lat, lng: item.lon });
+  };
 
   const handleSaveLive = async (item) => {
     if (savedLiveIds.includes(item.id)) return;
@@ -200,9 +221,9 @@ export default function Dashboard() {
   ), [live.enabled, live.items]);
 
   return (
-    <div className="h-screen flex flex-col bg-background overflow-hidden">
+    <div className="h-dvh flex flex-col bg-background overflow-hidden">
       {/* Header */}
-      <header className="shrink-0 border-b border-border bg-card/80 backdrop-blur-sm px-4 lg:px-6 py-3 flex items-center justify-between">
+      <header className="hidden lg:flex shrink-0 border-b border-border bg-card/80 backdrop-blur-sm px-6 py-3 items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-1.5 rounded-md bg-primary/10">
             <Globe2 className="w-5 h-5 text-primary" />
@@ -219,11 +240,14 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden" dir="ltr">
+      <div className="relative flex-1 lg:flex overflow-hidden" dir="ltr">
         {/* Map Panel - 60% */}
-        <div className={mapFullscreen ?
-        "fixed inset-0 z-[2000] p-2 bg-background flex flex-col" :
-        "h-[55vh] lg:h-full lg:w-[60%] p-2 lg:p-3"}>
+        {/* On a phone the map fills the screen above the tab bar; touching it closes the sheet. */}
+        <div
+          onPointerDown={() => phone && setSheet("closed")}
+          className={mapFullscreen ?
+          "fixed inset-0 z-[2000] p-2 bg-background flex flex-col" :
+          "absolute inset-x-0 top-0 bottom-[calc(var(--sheet-bar)-1rem)] lg:static lg:h-full lg:w-[60%] lg:p-3"}>
           <div className={mapFullscreen ? "flex items-center justify-between gap-2 mb-2 shrink-0 px-1" : "hidden"}>
             <span className="text-xs font-mono uppercase text-muted-foreground">מפה במסך מלא</span>
             <div className="flex items-center gap-3">
@@ -288,7 +312,14 @@ export default function Dashboard() {
         </div>
 
         {/* Control Panel - 40% */}
-        <div dir="rtl" className="flex-1 lg:w-[40%] border-t lg:border-t-0 lg:border-l border-border flex flex-col overflow-hidden bg-gradient-to-b from-card/40 via-background to-background">
+        <PhoneSheet
+          phone={phone}
+          snap={sheet}
+          onSnap={setSheet}
+          tabs={PHONE_TABS}
+          tab={phoneTab}
+          onTab={setPhoneTab}
+          header={
           <div className="shrink-0 px-3 lg:px-4 py-3 border-b border-border/70 bg-card/50 backdrop-blur-sm flex items-center gap-2.5">
             <div className="p-1.5 rounded-md bg-primary/10 border border-primary/20">
               <Activity className="w-4 h-4 text-primary" />
@@ -301,7 +332,8 @@ export default function Dashboard() {
               {pois.length} רשומות
             </span>
           </div>
-          <div className="p-3 lg:p-4 space-y-4 overflow-y-auto flex-1">
+          }>
+            <div className={onPhoneTab("topics")}>
             <TopicsPanel
               topics={topics}
               pois={pois}
@@ -309,8 +341,10 @@ export default function Dashboard() {
               onToggleTopic={handleToggleTopic}
               onRenamed={handleTopicRenamed}
               onChanged={() => {refreshTopics();refreshPoints();}} />
+            </div>
             
 
+            <div className={onPhoneTab("points")}>
             <PointsPanel
               pois={pois}
               topics={topics}
@@ -320,7 +354,9 @@ export default function Dashboard() {
               onPointsChanged={refreshPoints}
               onTopicsChanged={refreshTopics}
               onLabelsChanged={refreshLabels} />
+            </div>
 
+            <div className={onPhoneTab("live")}>
             <LiveLayersPanel
               live={live}
               savedIds={savedLiveIds}
@@ -328,20 +364,20 @@ export default function Dashboard() {
               onSave={handleSaveLive}
               onUnsave={handleUnsaveLive}
               onDetails={setReportItem} />
+            </div>
             
 
-            <div className="lg:hidden">
+            {phone &&
+            <div className={onPhoneTab("layers")}>
               <LayersPanel
                 shapes={shapes}
                 visibleLayers={visibleLayers}
                 onToggleLayer={handleToggleLayer}
                 onDeleteLayer={handleDeleteLayer}
                 onLayerNamesChange={setCustomLayerNames} />
-              
             </div>
-
-          </div>
-        </div>
+            }
+        </PhoneSheet>
       </div>
 
       {reportItem && <LiveReportPanel item={reportItem} onClose={() => setReportItem(null)} />}
