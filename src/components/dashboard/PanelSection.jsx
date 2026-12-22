@@ -9,16 +9,16 @@ const ACCENTS = {
 };
 
 // Titled card used for every block of the research console.
-export default function PanelSection({ icon: Icon, title, accent = "primary", action, className = "", bodyClassName = "p-3", children }) {
+export default function PanelSection({ icon: Icon, title, accent = "primary", action, className = "", dir, bodyClassName = "p-3", children }) {
   return (
-    <section className={`rounded-lg border border-border/70 bg-card/60 overflow-hidden ${className}`}>
+    <section dir={dir} className={`rounded-lg border border-border/70 bg-card/60 overflow-hidden ${className}`}>
       <header className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-muted/30">
         {Icon && (
           <span className={`p-1 rounded border ${ACCENTS[accent] || ACCENTS.primary}`}>
             <Icon className="w-3 h-3" />
           </span>
         )}
-        <h3 className="flex-1 text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-foreground">{title}</h3>
+        <h3 className="flex-1 text-xs font-mono font-bold uppercase text-foreground">{title}</h3>
         {action}
       </header>
       <div className={bodyClassName}>{children}</div>

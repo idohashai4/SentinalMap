@@ -41,7 +41,7 @@ export default function XVideo({ id, href, title }) {
 
   if (state.loading) {
     return (
-      <div className="flex items-center gap-2 py-6 justify-center text-[11px] font-mono text-white/40">
+      <div className="flex items-center gap-2 py-6 justify-center text-xs font-mono text-white/40">
         <Loader2 className="w-3.5 h-3.5 animate-spin" /> טוען סרטון...
       </div>
     );
@@ -49,7 +49,7 @@ export default function XVideo({ id, href, title }) {
 
   if (!state.videos.length) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-400 hover:text-cyan-300">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs font-mono text-cyan-400 hover:text-cyan-300">
         <ExternalLink className="w-3 h-3 shrink-0" />
         {state.error ? "לא ניתן לטעון את הסרטון — פתח ב-X" : "בפוסט הזה אין סרטון — פתח ב-X"}
       </a>

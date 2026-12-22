@@ -98,7 +98,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">שם נקודת העניין *</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">שם נקודת העניין *</Label>
         <div className="flex gap-2">
           <Input
             value={form.title}
@@ -113,7 +113,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">נושא / תיקייה</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">נושא / תיקייה</Label>
         <select
           value={form.topic}
           onChange={(e) => update("topic", e.target.value)}
@@ -135,7 +135,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תאריך ושעה</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">תאריך ושעה</Label>
         <Input
           type="datetime-local"
           value={form.event_date}
@@ -166,7 +166,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
 
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Latitude</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">קו רוחב</Label>
           <Input
             type="number"
             step="any"
@@ -177,7 +177,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Longitude</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">קו אורך</Label>
           <Input
             type="number"
             step="any"
@@ -190,7 +190,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תיאור</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">תיאור</Label>
         <Textarea
           value={form.description}
           onChange={(e) => update("description", e.target.value)}
@@ -200,7 +200,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">קישור למדיה (אופציונלי)</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">קישור למדיה (אופציונלי)</Label>
         <Input
           type="url"
           value={form.media_url}
@@ -211,7 +211,7 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תגיות (מופרד בפסיק)</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">תגיות (מופרד בפסיק)</Label>
         <Input
           value={form.tags}
           onChange={(e) => update("tags", e.target.value)}
@@ -221,19 +221,19 @@ export default function PointEntry({ topics = [], mapCenter, onCreated, onTopicC
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">צבע מרקר</Label>
+        <Label className="text-xs font-mono uppercase text-muted-foreground">צבע מרקר</Label>
         <ColorPicker value={form.marker_color} onChange={(c) => update("marker_color", c)} />
       </div>
 
       <Button
         type="submit"
         disabled={saving}
-        className="w-full bg-primary hover:bg-primary/90 font-mono uppercase tracking-wider text-xs h-10"
+        className="w-full bg-primary hover:bg-primary/90 font-mono uppercase text-xs h-10"
       >
         {saving ? (
-          <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> שומר...</>
+          <><Loader2 className="w-3.5 h-3.5 me-2 animate-spin" /> שומר...</>
         ) : (
-          <><Plus className="w-3.5 h-3.5 mr-2" /> הוסף נקודת עניין</>
+          <><Plus className="w-3.5 h-3.5 me-2" /> הוסף נקודת עניין</>
         )}
       </Button>
     </form>

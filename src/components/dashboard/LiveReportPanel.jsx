@@ -24,7 +24,7 @@ export default function LiveReportPanel({ item, onClose }) {
         <div className="shrink-0 flex items-start gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <span className="w-2 h-2 mt-1.5 rotate-45 shrink-0" style={{ background: color }} />
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/40" dir="auto">
+            <p className="text-[11px] font-mono uppercase text-white/40" dir="auto">
               {item.sourceName}{item.time ? ` · ${timeAgo(item.time)}` : ""}
             </p>
             <h3 className="text-sm font-mono font-bold text-white leading-snug" dir="auto">{item.title}</h3>
@@ -35,7 +35,7 @@ export default function LiveReportPanel({ item, onClose }) {
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
-          {item.detail && <p className="text-[11px] font-mono text-white/50" dir="auto">{item.detail}</p>}
+          {item.detail && <p className="text-xs font-mono text-white/50" dir="auto">{item.detail}</p>}
           {item.summary && <p className="text-xs text-white/80 leading-relaxed" dir="auto">{item.summary}</p>}
           {isLoading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-xs font-mono text-white/40">

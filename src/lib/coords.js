@@ -93,7 +93,7 @@ function fromMgrs(text) {
 }
 
 export function parseCoordinates(input) {
-  const text = String(input || "").replace(/[‎‏‪-‮]/g, "").trim();
+  const text = String(input || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
   if (!text) return null;
   return fromLink(text) || fromMgrs(text) || fromDms(text) || fromDecimal(text);
 }

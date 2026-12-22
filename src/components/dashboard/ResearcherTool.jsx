@@ -40,6 +40,7 @@ const LABELS_PROMPT = `התמונה היא קטע ממפת OpenStreetMap. השט
 // Basemaps that print place names; satellite imagery alone has no text to read.
 const LAYERS_WITH_TEXT = ["street", "esri_street", "hybrid"];
 
+// \u2066...\u2069 around a coordinate keeps latitude first inside Hebrew text.
 const fmtKmEn = (n) => (n < 1 ? `${Math.round(n * 1000)} m` : `${n.toFixed(1)} km`);
 // The outer rings of a polygon GeoJSON, as [lng, lat] lists.
 function polygonRings(geojson) {
@@ -478,8 +479,8 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
         sources,
         identified,
         coords: ctx.point
-          ? `נקודה · ${lat}, ${lng}`
-          : `שטח ${fmtKm(ctx.widthKm)} × ${fmtKm(ctx.heightKm)} · מרכז ${lat}, ${lng}`,
+          ? `נקודה · \u2066${lat}, ${lng}\u2069`
+          : `שטח ${fmtKm(ctx.widthKm)} × ${fmtKm(ctx.heightKm)} · מרכז \u2066${lat}, ${lng}\u2069`,
         noWebSearch: !searched
       });
     } catch (e) {
@@ -595,11 +596,11 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
       </button>
 
       {(loading || result) && (
-        <div className="absolute top-[3rem] right-0 z-[1000] w-80 max-w-[calc(100vw-5rem)] bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
+        <div dir="rtl" className="absolute top-[3rem] right-0 z-[1000] w-80 max-w-[calc(100vw-5rem)] bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-muted/30">
             <Radar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">חוקר שטח</span>
-            <button onClick={close} className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
+            <span className="text-[11px] font-mono uppercase text-muted-foreground">חוקר שטח</span>
+            <button onClick={close} className="ms-auto text-muted-foreground hover:text-foreground transition-colors">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -614,11 +615,11 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
                 <div>
                   <h4 className="text-sm font-semibold text-foreground" dir="auto">{result.area_name}</h4>
                   {result.coords && (
-                    <p className="text-[10px] font-mono text-muted-foreground/60 mt-1" dir="auto">
+                    <p className="text-[11px] font-mono text-muted-foreground/60 mt-1" dir="auto">
                       {result.coords}
                     </p>
                   )}
-                  <p className="text-[10px] font-mono text-amber-400/70 mt-1" dir="auto">
+                  <p className="text-[11px] font-mono text-amber-400/70 mt-1" dir="auto">
                     {result.identified.name
                       ? `זוהה לפי ${result.identified.by}: ${result.identified.name}`
                       : "לא נקרא כיתוב ולא זוהה עצם מוכר — החיפוש לפי המיקום"}
@@ -626,7 +627,7 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
                 </div>
 
                 {result.noWebSearch && (
-                  <p className="text-[10px] font-mono text-red-300">
+                  <p className="text-[11px] font-mono text-red-300">
                     החיפוש ברשת לא היה זמין — האפיון מבוסס על נתוני מפה וויקיפדיה בלבד
                   </p>
                 )}
@@ -637,14 +638,14 @@ const ResearcherTool = forwardRef(function ResearcherTool({ mapRef, suppressDraw
 
                 {result.sources.length > 0 && (
                   <div className="space-y-1">
-                    <p className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider">קישורים</p>
+                    <p className="text-[11px] font-mono text-muted-foreground/60 uppercase">קישורים</p>
                     {result.sources.map((s, i) => (
                       <a
                         key={i}
                         href={s.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-[11px] font-mono text-blue-400 hover:text-blue-300 transition-colors"
+                        className="flex items-center gap-1.5 text-xs font-mono text-blue-400 hover:text-blue-300 transition-colors"
                       >
                         <ExternalLink className="w-3 h-3 shrink-0" />
                         <span className="truncate">{s.title || s.url}</span>

@@ -46,13 +46,13 @@ export default function CoordinateJump({ mapRef, researcherRef }) {
     clearMarker();
     const marker = L.marker([coords.lat, coords.lng], { icon: pinIcon(), zIndexOffset: 1000 }).addTo(map);
     marker.bindPopup(
-      `<div dir="rtl" style="font-family:'JetBrains Mono',monospace;min-width:190px">
+      `<div dir="rtl" style="font-family:var(--font-mono);min-width:190px">
         <div style="font-size:12px;font-weight:700;color:#22d3ee" dir="ltr">${formatCoordinates(coords)}</div>
-        ${coords.format ? `<div style="font-size:10px;color:#9ca3af;margin-top:2px">זוהה כ: ${coords.format}</div>` : ""}
+        ${coords.format ? `<div style="font-size:11px;color:#9ca3af;margin-top:2px">זוהה כ: ${coords.format}</div>` : ""}
         <div style="display:flex;gap:6px;margin-top:8px">
-          <button data-act="copy" style="flex:1;padding:4px;border:1px solid #334155;border-radius:4px;background:none;color:#e5e7eb;font-family:inherit;font-size:10px;cursor:pointer">העתק</button>
-          <button data-act="research" style="flex:1;padding:4px;border:1px solid #f59e0b66;border-radius:4px;background:#f59e0b22;color:#fcd34d;font-family:inherit;font-size:10px;cursor:pointer">חקור כאן</button>
-          <button data-act="clear" style="padding:4px 6px;border:1px solid #334155;border-radius:4px;background:none;color:#9ca3af;font-family:inherit;font-size:10px;cursor:pointer">הסר</button>
+          <button data-act="copy" style="flex:1;padding:4px;border:1px solid #334155;border-radius:4px;background:none;color:#e5e7eb;font-family:inherit;font-size:11px;cursor:pointer">העתק</button>
+          <button data-act="research" style="flex:1;padding:4px;border:1px solid #f59e0b66;border-radius:4px;background:#f59e0b22;color:#fcd34d;font-family:inherit;font-size:11px;cursor:pointer">חקור כאן</button>
+          <button data-act="clear" style="padding:4px 6px;border:1px solid #334155;border-radius:4px;background:none;color:#9ca3af;font-family:inherit;font-size:11px;cursor:pointer">הסר</button>
         </div>
       </div>`
     );
@@ -124,8 +124,8 @@ export default function CoordinateJump({ mapRef, researcherRef }) {
         <div className="absolute top-[3rem] right-0 z-[1000] w-80 max-w-[calc(100vw-5rem)] bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-2xl shadow-black/50 overflow-hidden" dir="rtl">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-muted/30">
             <Crosshair className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">קפיצה לנ״צ</span>
-            <button onClick={() => setOpen(false)} aria-label="סגור" className="mr-auto text-muted-foreground hover:text-foreground transition-colors">
+            <span className="text-[11px] font-mono uppercase text-muted-foreground">קפיצה לנ״צ</span>
+            <button onClick={() => setOpen(false)} aria-label="סגור" className="ms-auto text-muted-foreground hover:text-foreground transition-colors">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -171,12 +171,12 @@ export default function CoordinateJump({ mapRef, researcherRef }) {
               )}
             </div>
             {parsed && (
-              <p className="text-[10px] font-mono text-muted-foreground" dir="ltr">
+              <p className="text-[11px] font-mono text-muted-foreground" dir="ltr">
                 {formatCoordinates(parsed)} · {parsed.format}
               </p>
             )}
-            <p className="text-[9px] font-mono text-muted-foreground/60">
-              נתמך: 33.27, 35.20 · 33°16′19″N 35°12′11″E · קישורי Google / Apple / OSM / Yandex · MGRS. אפשר גם להדביק ישירות על המפה.
+            <p className="text-[11px] font-mono text-muted-foreground/60">
+              נתמך: <bdi dir="ltr">33.27, 35.20</bdi> · <bdi dir="ltr">33°16′19″N 35°12′11″E</bdi> · קישורי Google / Apple / OSM / Yandex · MGRS. אפשר גם להדביק ישירות על המפה.
             </p>
           </form>
         </div>

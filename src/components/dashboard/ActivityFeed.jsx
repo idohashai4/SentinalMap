@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 import { format } from "date-fns";
-import { MapPin, Calendar, ChevronRight, Trash2, AlertCircle, X, Link2, Pencil, Folder } from "lucide-react";
+import { MapPin, Calendar, ChevronLeft, Trash2, AlertCircle, X, Link2, Pencil, Folder } from "lucide-react";
 import PointEditDialog from "./PointEditDialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,8 +38,8 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
 
   return (
     <>
-      <ScrollArea className="h-[300px] lg:h-[340px]">
-        <div className="space-y-2 pr-2">
+      <ScrollArea dir="rtl" className="h-[300px] lg:h-[340px]">
+        <div className="space-y-2 pe-2">
           <AnimatePresence>
             {pois.map((poi, i) => (
               <motion.div
@@ -48,8 +48,8 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 10 }}
                 transition={{ delay: i * 0.04 }}
-                className="group relative border border-border/40 border-l-2 bg-muted/20 hover:bg-muted/40 rounded-md p-3 transition-all"
-                style={{ borderLeftColor: poi.marker_color || "#3b82f6" }}
+                className="group relative border border-border/40 border-s-2 bg-muted/20 hover:bg-muted/40 rounded-md p-3 transition-all"
+                style={{ borderInlineStartColor: poi.marker_color || "#3b82f6" }}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div
@@ -58,11 +58,11 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                   >
                     <div className="flex items-center gap-1.5 mb-1">
                       <MapPin className="w-3 h-3 shrink-0" style={{ color: poi.marker_color || "#3b82f6" }} />
-                      <span className="text-sm font-semibold text-foreground truncate">
+                      <span dir="auto" className="text-sm font-semibold text-foreground truncate">
                         {poi.title}
                       </span>
                       {(!poi.latitude || !poi.longitude) && (
-                        <span className="text-xs font-mono text-muted-foreground bg-muted px-1 rounded">no coords</span>
+                        <span className="text-xs font-mono text-muted-foreground bg-muted px-1 rounded">ללא מיקום</span>
                       )}
                     </div>
                     <div
@@ -74,7 +74,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                         value={poi.topic || "כללי"}
                         onChange={(e) => handleAssignTopic(poi, e.target.value)}
                         title="שיוך לתיקייה"
-                        className="max-w-[170px] bg-card border border-border/60 hover:border-primary/50 rounded px-1.5 py-0.5 text-[11px] font-mono text-foreground focus:outline-none focus:border-primary/60 cursor-pointer"
+                        className="max-w-[170px] bg-card border border-border/60 hover:border-primary/50 rounded px-1.5 py-0.5 text-xs font-mono text-foreground focus:outline-none focus:border-primary/60 cursor-pointer"
                       >
                         {!topics.some((t) => t.name === (poi.topic || "כללי")) && (
                           <option value={poi.topic || "כללי"}>{poi.topic || "כללי"}</option>
@@ -88,17 +88,17 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                       <div className="flex items-center gap-1.5 mb-1">
                         <Calendar className="w-3 h-3 text-muted-foreground shrink-0" />
                         <span className="text-xs text-muted-foreground font-mono">
-                          {format(new Date(poi.event_date), "dd MMM yyyy · HH:mm")}
+                          {format(new Date(poi.event_date), "dd.MM.yyyy · HH:mm")}
                         </span>
                       </div>
                     )}
                     {poi.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1">{poi.description}</p>
+                      <p dir="auto" className="text-xs text-muted-foreground line-clamp-2 mt-1">{poi.description}</p>
                     )}
                     {poi.tags && poi.tags.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1.5">
                         {poi.tags.map((t) => (
-                          <span key={t} className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-primary/15 text-primary border border-primary/30">{t}</span>
+                          <span key={t} className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-primary/15 text-primary border border-primary/30">{t}</span>
                         ))}
                       </div>
                     )}
@@ -108,7 +108,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1 mt-1.5 text-[10px] font-mono text-blue-400 hover:text-blue-300 transition-colors"
+                        className="flex items-center gap-1 mt-1.5 text-[11px] font-mono text-blue-400 hover:text-blue-300 transition-colors"
                       >
                         <Link2 className="w-3 h-3" /> פתח קישור
                       </a>
@@ -116,7 +116,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
                     {poi.latitude && poi.longitude && (
-                      <ChevronRight
+                      <ChevronLeft
                         onClick={() => onSelectPoint(poi)}
                         className="w-4 h-4 text-muted-foreground hover:text-primary cursor-pointer transition-colors"
                       />
@@ -157,7 +157,7 @@ export default function ActivityFeed({ pois = [], topics = [], onSelectPoint, on
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-red-400" />
               <h3 className="text-sm font-mono font-bold text-white">מחיקת נקודה?</h3>
-              <button onClick={() => setConfirmId(null)} className="ml-auto text-white/40 hover:text-white/80">
+              <button onClick={() => setConfirmId(null)} className="ms-auto text-white/40 hover:text-white/80">
                 <X className="w-4 h-4" />
               </button>
             </div>

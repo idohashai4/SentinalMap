@@ -80,7 +80,7 @@ export default function MapPinPicker({ color = "#ef4444", center, onConfirm, onC
 
           {/* Coords overlay */}
           {pinned && (
-            <div className="absolute bottom-3 left-3 z-[1000] bg-black/80 border border-white/10 rounded-md px-3 py-1.5 text-xs font-mono text-white/80">
+            <div dir="ltr" className="absolute bottom-3 left-3 z-[1000] bg-black/80 border border-white/10 rounded-md px-3 py-1.5 text-xs font-mono text-white/80">
               {pinned.lat.toFixed(5)}, {pinned.lng.toFixed(5)}
             </div>
           )}

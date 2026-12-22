@@ -19,14 +19,14 @@ async function openSource(item) {
 export default function LiveLayerList({ items = [], savedIds = [], onFocus, onSave, onUnsave, onDetails }) {
   if (items.length === 0) {
     return (
-      <p className="text-[10px] font-mono text-foreground/60 italic px-1 py-1">
+      <p className="text-[11px] font-mono text-foreground/60 italic px-1 py-1">
         אין פריטים חיים להצגה
       </p>
     );
   }
 
   return (
-    <div className="space-y-1 max-h-72 overflow-y-auto pr-0.5">
+    <div className="space-y-1 max-h-72 overflow-y-auto pe-0.5">
       {items.map((item) => {
         const color = item.color || LIVE_COLORS[item.group] || "#a855f7";
         const saved = savedIds.includes(item.id);
@@ -35,14 +35,14 @@ export default function LiveLayerList({ items = [], savedIds = [], onFocus, onSa
           <div key={item.id} className="rounded-md border border-border/60 bg-muted/20 px-2 py-1.5 space-y-1">
             <div className="flex items-start gap-1.5">
               <span className="w-1.5 h-1.5 mt-1.5 shrink-0 rotate-45" style={{ background: color }} />
-              <p className="flex-1 text-[11px] font-mono text-foreground leading-snug" dir="auto">
+              <p className="flex-1 text-xs font-mono text-foreground leading-snug" dir="auto">
                 {item.title}
               </p>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-foreground/70">
               <span dir="auto">{item.sourceName}</span>
               {item.time && <span>· {item.dateOnly ? item.time.slice(0, 10) : timeAgo(item.time)}</span>}
-              <span className="ml-auto flex items-center gap-1.5">
+              <span className="ms-auto flex items-center gap-1.5">
                 {item.eventId && onDetails &&
                 <button
                   onClick={() => onDetails(item)}

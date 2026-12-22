@@ -17,8 +17,8 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
     <div className="space-y-2">
       <div className="flex gap-1">
         {[
-          { id: "color", label: "Color", icon: <Palette className="w-3.5 h-3.5" /> },
-          { id: "flag", label: "Flag", icon: <Flag className="w-3.5 h-3.5" /> },
+          { id: "color", label: "צבע", icon: <Palette className="w-3.5 h-3.5" /> },
+          { id: "flag", label: "דגל", icon: <Flag className="w-3.5 h-3.5" /> },
         ].map(({ id, label, icon }) => (
           <button
             key={id}
@@ -44,17 +44,17 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
           ))}
           <input type="color" value={color} onChange={(e) => onChange({ color: e.target.value })}
             className="w-6 h-6 rounded-full cursor-pointer" style={{ padding: 0, border: "none", background: "none" }} />
-          <span className="text-xs font-mono text-white/40">{color}</span>
+          <span dir="ltr" className="text-xs font-mono text-white/40">{color}</span>
         </div>
       ) : (
         <div className="space-y-2">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search country..."
+            placeholder="חיפוש מדינה או ארגון"
             className="w-full bg-white/5 border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-white placeholder-white/30 font-mono focus:outline-none focus:border-blue-500/60"
           />
-          <div className="grid grid-cols-5 gap-1.5 max-h-40 overflow-y-auto pr-1">
+          <div className="grid grid-cols-5 gap-1.5 max-h-40 overflow-y-auto pe-1">
             {results.map((f) => (
               <button
                 key={f.id}
@@ -70,11 +70,11 @@ export default function FillPicker({ fillType = "color", flag = null, color = "#
               </button>
             ))}
             {results.length === 0 && (
-              <p className="col-span-5 text-[11px] font-mono text-white/40 py-2 text-center">No flags found</p>
+              <p className="col-span-5 text-xs font-mono text-white/40 py-2 text-center">לא נמצאו דגלים</p>
             )}
           </div>
-          <p className="text-[10px] font-mono text-white/40">
-            {flag ? `Selected: ${flagLabel(flag)}` : <span className="text-amber-400/80">Pick a flag to fill the shape</span>}
+          <p className="text-[11px] font-mono text-white/40">
+            {flag ? `נבחר: ${flagLabel(flag)}` : <span className="text-amber-400/80">בחר דגל למילוי הצורה</span>}
           </p>
         </div>
       )}

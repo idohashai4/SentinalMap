@@ -36,14 +36,14 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
         <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <Info className="w-4 h-4 text-cyan-400 shrink-0" />
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/40 truncate" dir="auto">מידע נוסף · שכבה {layerName}</p>
-            <h3 className="text-sm font-mono font-bold text-white truncate" dir="auto">{shape?.label || "אלמנט ללא שם"}</h3>
+            <p className="text-[11px] font-mono uppercase text-white/40 truncate" dir="auto">מידע נוסף · שכבה {layerName}</p>
+            <h3 className="text-sm font-mono font-bold text-white truncate text-right" dir="auto">{shape?.label || "אלמנט ללא שם"}</h3>
           </div>
           {onResearch && (
             <button
               onClick={onResearch}
               title="חקור את השטח הזה"
-              className="flex items-center gap-1 rounded border border-amber-400/40 px-1.5 py-0.5 text-[10px] font-mono text-amber-300 hover:bg-amber-400/10 transition-colors shrink-0"
+              className="flex items-center gap-1 rounded border border-amber-400/40 px-1.5 py-0.5 text-[11px] font-mono text-amber-300 hover:bg-amber-400/10 transition-colors shrink-0"
             >
               <Radar className="w-3 h-3" /> חקור
             </button>
@@ -57,7 +57,7 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
               <Pencil className="w-3.5 h-3.5" />
             </button>
           )}
-          <span className="text-[10px] font-mono text-white/30 shrink-0">{notes.length}</span>
+          <span className="text-[11px] font-mono text-white/30 shrink-0">{notes.length}</span>
           <button onClick={onClose} className="text-white/40 hover:text-white/80 transition-colors shrink-0">
             <X className="w-4 h-4" />
           </button>
@@ -69,7 +69,7 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
               <Loader2 className="w-4 h-4 animate-spin" /> טוען...
             </div>
           ) : notes.length === 0 ? (
-            <p className="text-center text-[11px] font-mono text-white/30 py-8">
+            <p className="text-center text-xs font-mono text-white/30 py-8">
               עדיין אין מידע לאלמנט זה
             </p>
           ) : (

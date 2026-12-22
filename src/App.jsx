@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Toaster } from "@/components/ui/toaster";
+import { ConfirmHost } from "@/components/ui/confirm";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClientInstance } from "@/lib/query-client";
 import { connectQueryCache } from "@/lib/localCache";
@@ -64,6 +65,7 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <AuthenticatedApp />
         <Toaster />
+        <ConfirmHost />
       </QueryClientProvider>
     </AuthProvider>
   );

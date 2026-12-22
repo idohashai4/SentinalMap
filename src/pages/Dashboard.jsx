@@ -18,6 +18,8 @@ import useLiveLayers from "@/hooks/useLiveLayers";
 import { fetchEventSourceUrl } from "@/lib/monitorSituationFeed";
 import { LIVE_COLORS, LIVE_TOPIC } from "@/lib/liveFeeds";
 import { useToast } from "@/components/ui/use-toast";
+import { confirmDelete } from "@/components/ui/confirm";
+import usePersistedState from "@/lib/usePersistedState";
 
 const SHAPES_LIMIT = 2000;
 
@@ -29,8 +31,9 @@ const fetchAllShapes = async () => {
 export default function Dashboard() {
   const [focusCoords, setFocusCoords] = useState(null);
   const [mapCenter, setMapCenter] = useState(null);
-  const [visibleTopics, setVisibleTopics] = useState({});
-  const [visibleLayers, setVisibleLayers] = useState({});
+  // Which topics and layers are shown is remembered between visits.
+  const [visibleTopics, setVisibleTopics] = usePersistedState("view:topics", {});
+  const [visibleLayers, setVisibleLayers] = usePersistedState("view:layers", {});
   const [mapFullscreen, setMapFullscreen] = useState(false);
   const [reportItem, setReportItem] = useState(null);
   const [mapScalePct, setMapScalePct] = useState(90);
@@ -188,6 +191,8 @@ export default function Dashboard() {
   };
 
   const handlePoiDelete = async (id) => {
+    const title = pois.find((p) => p.id === id)?.title || "";
+    if (!(await confirmDelete({ title: "מחיקת נקודה?", description: `הנקודה "${title}" תימחק לצמיתות.` }))) return;
     await base44.entities.points_of_interest.delete(id);
     refreshPoints();
     toast({ title: "הנקודה נמחקה", duration: 2000 });
@@ -208,7 +213,7 @@ export default function Dashboard() {
             <Globe2 className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-sm lg:text-base font-bold font-mono uppercase tracking-wider text-foreground">
+            <h1 className="text-sm lg:text-base font-bold font-mono uppercase text-foreground">
               מפת המחקר שלי
             </h1>
             <p className="text-xs text-muted-foreground font-mono">
@@ -223,16 +228,16 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden" dir="ltr">
         {/* Map Panel - 60% */}
         <div className={mapFullscreen ?
         "fixed inset-0 z-[2000] p-2 bg-background flex flex-col" :
         "h-[55vh] lg:h-full lg:w-[60%] p-2 lg:p-3"}>
           <div className={mapFullscreen ? "flex items-center justify-between gap-2 mb-2 shrink-0 px-1" : "hidden"}>
-            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">מפה במסך מלא</span>
+            <span className="text-xs font-mono uppercase text-muted-foreground">מפה במסך מלא</span>
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono text-muted-foreground">גודל</span>
+                <span className="text-[11px] font-mono text-muted-foreground">גודל</span>
                 <input
                   type="range"
                   min={50}
@@ -241,7 +246,7 @@ export default function Dashboard() {
                   onChange={(e) => setMapScalePct(Number(e.target.value))}
                   className="w-28 accent-primary" />
                 
-                <span className="text-[10px] font-mono text-muted-foreground w-8">{mapScalePct}%</span>
+                <span className="text-[11px] font-mono text-muted-foreground w-8">{mapScalePct}%</span>
               </div>
               <button
                 onClick={() => setMapFullscreen(false)}
@@ -292,16 +297,16 @@ export default function Dashboard() {
         </div>
 
         {/* Control Panel - 40% */}
-        <div className="flex-1 lg:w-[40%] border-t lg:border-t-0 lg:border-l border-border flex flex-col overflow-hidden bg-gradient-to-b from-card/40 via-background to-background">
+        <div dir="rtl" className="flex-1 lg:w-[40%] border-t lg:border-t-0 lg:border-l border-border flex flex-col overflow-hidden bg-gradient-to-b from-card/40 via-background to-background">
           <div className="shrink-0 px-3 lg:px-4 py-3 border-b border-border/70 bg-card/50 backdrop-blur-sm flex items-center gap-2.5">
             <div className="p-1.5 rounded-md bg-primary/10 border border-primary/20">
               <Activity className="w-4 h-4 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-xs font-bold uppercase tracking-[0.18em] [font-family:'Abril_Fatface',_system-ui] text-[hsl(var(--foreground))]">מסוף מחקר</h2>
+              <h2 className="text-xs font-bold uppercase text-[hsl(var(--foreground))]">מסוף מחקר</h2>
               
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full border border-border bg-muted/40 text-muted-foreground shrink-0 [font-family:'Helvetica_Bold',_sans-serif] font-bold">
+            <span className="text-[11px] px-2 py-0.5 rounded-full border border-border bg-muted/40 text-muted-foreground shrink-0 font-bold">
               {pois.length} רשומות
             </span>
           </div>
@@ -335,15 +340,15 @@ export default function Dashboard() {
             </div>
 
             <PanelSection icon={MapPin} title="הוספה וחקר" bodyClassName="p-0">
-              <Tabs defaultValue="point" className="w-full">
+              <Tabs dir="rtl" defaultValue="point" className="w-full">
                 <TabsList className="w-full h-auto p-1 bg-muted/30 border-b border-border/60 rounded-none gap-1">
-                  <TabsTrigger value="point" className="flex-1 font-mono text-[10px] uppercase tracking-wider gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
+                  <TabsTrigger value="point" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
                     <MapPin className="w-3 h-3" /> נקודה
                   </TabsTrigger>
-                  <TabsTrigger value="labels" className="flex-1 font-mono text-[10px] uppercase tracking-wider gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
+                  <TabsTrigger value="labels" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
                     <Tag className="w-3 h-3" /> תוויות
                   </TabsTrigger>
-                  <TabsTrigger value="timeline" className="flex-1 font-mono text-[10px] uppercase tracking-wider gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
+                  <TabsTrigger value="timeline" className="flex-1 font-mono text-[11px] uppercase gap-1.5 rounded-md py-1.5 text-muted-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm">
                     <Clock className="w-3 h-3" /> ציר זמן
                   </TabsTrigger>
                 </TabsList>

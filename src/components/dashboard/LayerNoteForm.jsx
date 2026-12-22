@@ -44,7 +44,7 @@ export default function LayerNoteForm({ shapeId, layerName, onAdded }) {
   };
 
   const inputCls =
-    "w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-[11px] font-mono text-white placeholder-white/25 focus:outline-none focus:border-white/30";
+    "w-full bg-white/5 border border-white/10 rounded px-2.5 py-1.5 text-xs font-mono text-white placeholder-white/25 focus:outline-none focus:border-white/30";
 
   return (
     <div className="space-y-2">
@@ -53,7 +53,7 @@ export default function LayerNoteForm({ shapeId, layerName, onAdded }) {
           <button
             key={k.id}
             onClick={() => setKind(k.id)}
-            className={`flex-1 py-1 rounded text-[10px] font-mono border transition-all ${
+            className={`flex-1 py-1 rounded text-[11px] font-mono border transition-all ${
               kind === k.id
                 ? "bg-cyan-500 text-black border-cyan-400"
                 : "bg-white/5 text-white/50 border-white/10 hover:text-white/80"
@@ -95,7 +95,7 @@ export default function LayerNoteForm({ shapeId, layerName, onAdded }) {
       <button
         onClick={submit}
         disabled={!canSave || saving}
-        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded text-[11px] font-mono font-semibold bg-cyan-500 text-black hover:bg-cyan-400 disabled:bg-white/5 disabled:text-white/25 transition-all"
+        className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded text-xs font-mono font-semibold bg-cyan-500 text-black hover:bg-cyan-400 disabled:bg-white/5 disabled:text-white/25 transition-all"
       >
         {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
         {saving ? "שומר..." : "הוסף מידע"}

@@ -1,13 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Rubik+Mono+One:wght@400&family=Sacramento:wght@400&family=Abril+Fatface:wght@400&family=Alegreya:wght@400;500;600;700&family=Barlow:wght@300;400;500;600;700&family=Bebas+Neue:wght@400&family=Bungee:wght@400&family=Cardo:wght@400;700&family=Fascinate+Inline:wght@400&display=swap');
-/* base44-workspace-fonts:start */
-@font-face {
-  font-family: 'Helvetica Bold';
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-  src: url('https://media.base44.com/files/public/builder-assets/wix-fonts/helvetica-700-normal.woff2') format('woff2');
-}
-/* base44-workspace-fonts:end */
 
 @tailwind base;
 @tailwind components;
@@ -48,8 +38,9 @@
     --sidebar-accent-foreground: 210 40% 96%;
     --sidebar-border: 217 33% 20%;
     --sidebar-ring: 0 84% 60%;
-    --font-mono: 'JetBrains Mono', monospace;
-    --font-sans: 'Inter', sans-serif;
+    --font-mono: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
+    --font-code: 'JetBrains Mono', ui-monospace, monospace;
+    --font-sans: 'IBM Plex Sans Hebrew', system-ui, sans-serif;
   }
 
   .dark {
@@ -126,7 +117,7 @@
   justify-content: center;
   background: rgba(8, 13, 26, 0.88);
   color: #fff;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -168,14 +159,14 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 4px;
   color: #fff;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
   padding: 2px 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 .map-place-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   text-shadow: 0 0 6px #000, 0 0 12px #000, 1px 1px 0 #000, -1px -1px 0 #000;
 }
@@ -195,8 +186,23 @@
   line-height: 16px;
   background: hsl(var(--primary));
   color: #fff;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
   text-shadow: none;
+}
+
+/* Coordinates, links and numbers read left to right, in a fixed-width font. */
+.font-mono[dir="ltr"],
+input[type="number"],
+input[type="url"],
+input[type="datetime-local"] {
+  direction: ltr;
+  font-family: var(--font-code);
+}
+
+/* An empty dir="auto" field counts as left-to-right; its Hebrew hint is not. */
+input[dir="auto"]:placeholder-shown,
+textarea[dir="auto"]:placeholder-shown {
+  direction: rtl;
 }

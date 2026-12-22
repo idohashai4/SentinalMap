@@ -8,6 +8,8 @@ import { format } from "date-fns";
 import { Satellite, Map, Globe, Maximize2, Minimize2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
+import { confirmDelete } from "@/components/ui/confirm";
+import usePersistedState from "@/lib/usePersistedState";
 import { ShapeSaveDialog, ShapeEditDialog } from "./ShapeDialog";
 import LayersPanel from "./LayersPanel";
 import LayerInfoPanel from "./LayerInfoPanel";
@@ -87,18 +89,18 @@ function escapeHtml(str) {
 
 function poiPopupHTML(poi, topicColor) {
   const color = poi.marker_color || topicColor || "#3b82f6";
-  const date = poi.event_date ? format(new Date(poi.event_date), "dd MMM yyyy HH:mm") : "";
+  const date = poi.event_date ? format(new Date(poi.event_date), "dd.MM.yyyy HH:mm") : "";
   return `
-    <div style="min-width:200px;font-family:'JetBrains Mono',monospace">
-      <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;text-transform:uppercase;color:${color}">
+    <div dir="rtl" style="min-width:200px;font-family:var(--font-mono)">
+      <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:${color}">
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};box-shadow:0 0 6px ${color}"></span>
-        ${escapeHtml(poi.title)}
+        <span dir="auto">${escapeHtml(poi.title)}</span>
       </div>
-      ${poi.topic ? `<div style="font-size:10px;color:#9ca3af;margin-top:3px">${escapeHtml(poi.topic)}</div>` : ""}
+      ${poi.topic ? `<div style="font-size:11px;color:#9ca3af;margin-top:3px">${escapeHtml(poi.topic)}</div>` : ""}
       ${date ? `<div style="font-size:11px;color:#9ca3af;margin-top:5px">${date}</div>` : ""}
-      ${poi.description ? `<div style="font-size:11px;color:#e5e7eb;margin-top:5px;line-height:1.4">${escapeHtml(poi.description)}</div>` : ""}
+      ${poi.description ? `<div style="font-size:11px;color:#e5e7eb;margin-top:5px;line-height:1.4" dir="auto">${escapeHtml(poi.description)}</div>` : ""}
       ${poi.media_url ? `<a href="${escapeHtml(poi.media_url)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:11px;color:#60a5fa;margin-top:6px">↗ פתח קישור</a>` : ""}
-      <button data-poi-delete style="margin-top:8px;padding:2px 8px;border:1px solid #ef4444;border-radius:4px;background:transparent;color:#ef4444;font-family:inherit;font-size:10px;cursor:pointer">מחק נקודה</button>
+      <button data-poi-delete style="margin-top:8px;padding:2px 8px;border:1px solid #ef4444;border-radius:4px;background:transparent;color:#ef4444;font-family:inherit;font-size:11px;cursor:pointer">מחק נקודה</button>
     </div>`;
 }
 
@@ -337,7 +339,8 @@ export default function ThreatMap({
   onPoiDelete,
   onCenterChange
 }) {
-  const [tileMode, setTileMode] = useState("satellite");
+  const [savedTileMode, setTileMode] = usePersistedState("view:basemap", "satellite");
+  const tileMode = ["satellite", "street", "esri_street", "hybrid"].includes(savedTileMode) ? savedTileMode : "satellite";
   const mapRef = useRef(null);
   const researcherRef = useRef(null);
   const suppressDrawRef = useRef(false);
@@ -401,7 +404,7 @@ export default function ThreatMap({
       layer_name: layerName || "default"
     });
     if (layer && layer.remove) layer.remove();
-    toast({ title: "Shape saved", description: `${shapeType}${label ? ` — "${label}"` : ""} added.` });
+    toast({ title: "הצורה נשמרה", description: label || undefined });
     setPendingShape(null);
     setFreshShapes((prev) => [created, ...prev]);
     onRevealLayer?.(layerName || "default");
@@ -428,6 +431,11 @@ export default function ThreatMap({
   };
 
   const handleDeleteShape = async (id) => {
+    const name = mergedShapes.find((s) => s.id === id)?.label || "ללא שם";
+    // Deleting a shape also deletes its notes, so say how many there are.
+    const notes = await base44.entities.layer_notes.filter({ shape_id: id }).then((rows) => rows.length, () => null);
+    const also = notes === null ? " יחד עם המידע ששמור בה" : notes === 1 ? " יחד עם פריט מידע אחד ששמור בה" : notes ? ` יחד עם ${notes} פריטי מידע ששמורים בה` : "";
+    if (!(await confirmDelete({ title: "מחיקת צורה?", description: `הצורה "${name}" תימחק לצמיתות${also}.` }))) return;
     await onShapeDeleted(id);
     setFreshShapes((prev) => prev.filter((s) => s.id !== id));
     setEditingShape(null);
@@ -461,7 +469,7 @@ export default function ThreatMap({
       <div className="flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
         <div className="bg-black/70 backdrop-blur-sm border border-white/10 rounded-md px-3 py-1.5 flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-chart-3 animate-pulse" />
-          <span className="hidden sm:inline text-xs font-mono text-white/60 uppercase tracking-wider">מפת מחקר</span>
+          <span className="hidden sm:inline text-xs font-mono text-white/60 uppercase">מפת מחקר</span>
           <span className="text-xs font-mono text-primary font-semibold">{visiblePoints.filter(p => p.latitude && p.longitude).length}</span>
         </div>
         <div className="flex gap-1 flex-wrap justify-end items-center">
@@ -490,7 +498,7 @@ export default function ThreatMap({
         </div>
       </div>
 
-      <div className="relative w-fit ml-auto flex items-center gap-1 pointer-events-auto">
+      <div className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto">
         <ResearcherTool ref={researcherRef} mapRef={mapRef} suppressDrawRef={suppressDrawRef} tileMode={tileMode} shapes={filteredShapes} pois={visiblePoints} placeLabels={placeLabels} />
         <TranslationTool mapRef={mapRef} suppressDrawRef={suppressDrawRef} />
         <CoordinateJump mapRef={mapRef} researcherRef={researcherRef} />

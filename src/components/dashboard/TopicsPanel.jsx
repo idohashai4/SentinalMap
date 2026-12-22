@@ -56,12 +56,12 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
       title="נושאים / תיקיות"
       accent="chart2"
       className={className}
-      action={<span className="text-[10px] font-mono font-semibold text-foreground/75">{topics.length}</span>}
+      action={<span className="text-[11px] font-mono font-semibold text-foreground/75">{topics.length}</span>}
       bodyClassName="p-2.5 space-y-2"
     >
       <div className="space-y-1">
         {topics.length === 0 && (
-          <p className="text-[10px] font-mono text-foreground/60 italic px-1 py-1">אין נושאים</p>
+          <p className="text-[11px] font-mono text-foreground/60 italic px-1 py-1">אין נושאים</p>
         )}
         {topics.map((t) => {
           const isVisible = visibleTopics[t.name] === true;
@@ -71,7 +71,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
             <div key={t.id} className="flex items-center gap-1 group">
               <button
                 onClick={() => onToggleTopic?.(t.name)}
-                className={`flex-1 flex items-center gap-2 text-left px-2.5 py-1.5 rounded-md border transition-all text-[11px] font-mono ${
+                className={`flex-1 flex items-center gap-2 text-start px-2.5 py-1.5 rounded-md border transition-all text-xs font-mono ${
                   isVisible
                     ? "bg-primary/10 border-primary/30 text-foreground shadow-sm shadow-primary/10"
                     : "bg-muted/20 border-transparent text-foreground/75 hover:bg-muted/40"
@@ -86,7 +86,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
                   style={{ background: dot, boxShadow: isVisible ? `0 0 6px ${dot}` : "none" }}
                 />
                 <span className="truncate">{t.name}</span>
-                {count > 0 && <span className="ml-auto text-[10px] font-semibold text-foreground/65">{count}</span>}
+                {count > 0 && <span className="ms-auto text-[11px] font-semibold text-foreground/65">{count}</span>}
               </button>
               <button
                 onClick={() => openRename(t)}
@@ -113,7 +113,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addTopic()}
           placeholder="נושא חדש..."
-          className="flex-1 bg-muted/40 border border-border rounded-md px-2 py-1.5 text-[10px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50 min-w-0"
+          className="flex-1 bg-muted/40 border border-border rounded-md px-2 py-1.5 text-[11px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50 min-w-0"
         />
         <button
           onClick={addTopic}
@@ -130,7 +130,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
             <div className="flex items-center gap-2 mb-3">
               <Pencil className="w-4 h-4 text-primary" />
               <h3 className="text-sm font-mono font-bold text-white">שינוי שם תיקייה</h3>
-              <button onClick={() => setRenameTopic(null)} className="ml-auto text-white/40 hover:text-white/80">
+              <button onClick={() => setRenameTopic(null)} className="ms-auto text-white/40 hover:text-white/80">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -141,7 +141,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
               autoFocus
               className="w-full bg-white/5 border border-white/15 rounded-md px-3 py-2 text-sm font-mono text-white focus:outline-none focus:border-primary/60 mb-1"
             />
-            <p className="text-[10px] font-mono text-white/45 mb-4">כל הנקודות בתיקייה יועברו לשם החדש.</p>
+            <p className="text-[11px] font-mono text-white/45 mb-4">כל הנקודות בתיקייה יועברו לשם החדש.</p>
             <div className="flex gap-2">
               <button onClick={() => setRenameTopic(null)} className="flex-1 py-2 rounded-md bg-white/5 text-white/60 text-xs font-mono hover:bg-white/10 transition-colors">ביטול</button>
               <button
@@ -164,7 +164,7 @@ export default function TopicsPanel({ topics = [], pois = [], visibleTopics = {}
             <div className="flex items-center gap-2 mb-2">
               <AlertCircle className="w-4 h-4 text-red-400" />
               <h3 className="text-sm font-mono font-bold text-white">מחיקת נושא?</h3>
-              <button onClick={() => setConfirmTopic(null)} className="ml-auto text-white/40 hover:text-white/80">
+              <button onClick={() => setConfirmTopic(null)} className="ms-auto text-white/40 hover:text-white/80">
                 <X className="w-4 h-4" />
               </button>
             </div>

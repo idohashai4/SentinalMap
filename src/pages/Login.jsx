@@ -48,7 +48,7 @@ export default function Login() {
             <Globe2 className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-base font-bold font-mono uppercase tracking-wider text-foreground">Sentinel Pulse</h1>
+            <h1 className="text-base font-bold font-mono uppercase text-foreground">Sentinel Pulse</h1>
             <p className="text-xs text-muted-foreground font-mono">אתר פרטי · התחבר כדי להמשיך</p>
           </div>
         </div>
@@ -59,29 +59,29 @@ export default function Login() {
               שלחנו קישור כניסה אל <span dir="ltr" className="font-mono">{email.trim()}</span>. פתח את המייל ולחץ על הקישור.
             </p>
             <button type="button" onClick={() => setSent(false)}
-              className="text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors">
+              className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
               שלח שוב או החלף כתובת
             </button>
           </div>
         ) : (
           <>
             <div className="space-y-1.5">
-              <label htmlFor="email" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">אימייל</label>
+              <label htmlFor="email" className="text-xs font-mono uppercase text-muted-foreground">אימייל</label>
               <input id="email" type="email" required autoComplete="email" dir="ltr" value={email}
                 onChange={(e) => setEmail(e.target.value)} className={inputCls} />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="password" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">סיסמה</label>
+              <label htmlFor="password" className="text-xs font-mono uppercase text-muted-foreground">סיסמה</label>
               <input id="password" type="password" required autoComplete="current-password" dir="ltr" value={password}
                 onChange={(e) => setPassword(e.target.value)} className={inputCls} />
             </div>
             {error && <p className="text-xs font-mono text-red-400 break-words" dir="auto">{error}</p>}
             <button type="submit" disabled={busy}
-              className="w-full h-10 rounded-md bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-mono font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors">
+              className="w-full h-10 rounded-md bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-mono font-semibold uppercase flex items-center justify-center gap-2 transition-colors">
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} התחבר
             </button>
             <button type="button" onClick={sendLink} disabled={busy}
-              className="w-full text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors">
+              className="w-full text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
               או שלח לי קישור כניסה במייל
             </button>
           </>

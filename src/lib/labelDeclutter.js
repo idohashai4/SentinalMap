@@ -58,6 +58,8 @@ export class LabelDeclutter {
     this.onZoomStart = () => { map.getPane(PANE).style.opacity = "0"; };
     map.on("moveend zoomend resize", this.onMove);
     map.on("zoomstart", this.onZoomStart);
+    // Widths measured before the font arrives would be wrong: place names again then.
+    document.fonts?.ready.then(() => this.schedule());
   }
 
   destroy() {
@@ -76,7 +78,7 @@ export class LabelDeclutter {
         kind: "place",
         text: p.name,
         latlng: L.latLng(p.latitude, p.longitude),
-        font: `700 ${size}px "JetBrains Mono", monospace`,
+        font: `700 ${size}px "IBM Plex Sans Hebrew", system-ui, sans-serif`,
         height: size + 6,
         pad: 0,
         color: p.color || "#facc15",
@@ -97,7 +99,7 @@ export class LabelDeclutter {
         text: s.label,
         latlng: bounds.getCenter(),
         bounds,
-        font: `600 11px "JetBrains Mono", monospace`,
+        font: `600 12px "IBM Plex Sans Hebrew", system-ui, sans-serif`,
         height: 20,
         pad: 14,
       });

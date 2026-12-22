@@ -57,12 +57,12 @@ export default function PointEditDialog({ poi, topics = [], onClose, onSaved }) 
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">שם</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">שם</Label>
           <Input value={form.title} onChange={(e) => update("title", e.target.value)} className="bg-muted/50 border-border text-sm" />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">נושא / תיקייה</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">נושא / תיקייה</Label>
           <select
             value={form.topic}
             onChange={(e) => update("topic", e.target.value)}
@@ -78,38 +78,38 @@ export default function PointEditDialog({ poi, topics = [], onClose, onSaved }) 
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תאריך ושעה</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">תאריך ושעה</Label>
           <Input type="datetime-local" value={form.event_date} onChange={(e) => update("event_date", e.target.value)} className="bg-muted/50 border-border text-sm font-mono" />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תיאור</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">תיאור</Label>
           <Textarea value={form.description} onChange={(e) => update("description", e.target.value)} className="bg-muted/50 border-border text-sm min-h-[70px] resize-none" />
         </div>
 
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Latitude</Label>
+            <Label className="text-xs font-mono uppercase text-muted-foreground">קו רוחב</Label>
             <Input type="number" step="any" value={form.latitude} onChange={(e) => update("latitude", e.target.value)} className="bg-muted/50 border-border text-sm font-mono" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Longitude</Label>
+            <Label className="text-xs font-mono uppercase text-muted-foreground">קו אורך</Label>
             <Input type="number" step="any" value={form.longitude} onChange={(e) => update("longitude", e.target.value)} className="bg-muted/50 border-border text-sm font-mono" />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">קישור למדיה</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">קישור למדיה</Label>
           <Input type="url" value={form.media_url} onChange={(e) => update("media_url", e.target.value)} placeholder="https://..." className="bg-muted/50 border-border text-sm font-mono" />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">תגיות (מופרד בפסיק)</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">תגיות (מופרד בפסיק)</Label>
           <Input value={form.tags} onChange={(e) => update("tags", e.target.value)} placeholder="תגית1, תגית2" className="bg-muted/50 border-border text-sm" />
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">צבע מרקר</Label>
+          <Label className="text-xs font-mono uppercase text-muted-foreground">צבע מרקר</Label>
           <ColorPicker value={form.marker_color} onChange={(c) => update("marker_color", c)} />
         </div>
 

@@ -211,11 +211,11 @@ export default function TranslationTool({ mapRef, suppressDrawRef }) {
       </button>
 
       {(loading || results) && (
-        <div className="absolute top-[3rem] right-0 z-[1000] w-72 max-w-[calc(100vw-2rem)] bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
+        <div dir="rtl" className="absolute top-[3rem] right-0 z-[1000] w-72 max-w-[calc(100vw-2rem)] bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-2xl shadow-black/50 overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-muted/30">
             <Languages className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">תרגום אוניברסלי</span>
-            <button onClick={() => { setResults(null); clearHighlight(); }} className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
+            <span className="text-[11px] font-mono uppercase text-muted-foreground">תרגום אוניברסלי</span>
+            <button onClick={() => { setResults(null); clearHighlight(); }} className="ms-auto text-muted-foreground hover:text-foreground transition-colors">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -227,7 +227,7 @@ export default function TranslationTool({ mapRef, suppressDrawRef }) {
             ) : (
               <div className="space-y-2">
                 {source && (
-                  <p className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider">{source}</p>
+                  <p className="text-[11px] font-mono text-muted-foreground/60 uppercase">{source}</p>
                 )}
                 {results.length === 0 && (
                   <p className="text-xs font-mono text-muted-foreground">לא נמצאו תוויות.</p>
@@ -237,10 +237,10 @@ export default function TranslationTool({ mapRef, suppressDrawRef }) {
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-foreground" dir="auto">{r.translation}</span>
                       {r.language && (
-                        <span className="ml-auto text-[9px] font-mono text-cyan-400/80 uppercase shrink-0">{r.language}</span>
+                        <span className="ms-auto text-[11px] font-mono text-cyan-400/80 uppercase shrink-0">{r.language}</span>
                       )}
                     </div>
-                    <p className="text-[11px] font-mono text-muted-foreground mt-0.5" dir="auto">{r.original}</p>
+                    <p className="text-xs font-mono text-muted-foreground mt-0.5" dir="auto">{r.original}</p>
                   </div>
                 ))}
               </div>

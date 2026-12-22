@@ -29,12 +29,12 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
               </button>
               <span className="w-2 h-2 rotate-45 shrink-0" style={{ background: group.color }} />
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-mono font-semibold text-foreground truncate">{group.label}</p>
-                <p className="text-[10px] font-mono text-foreground/60 truncate">{group.source} · {group.hint}</p>
+                <p className="text-xs font-mono font-semibold text-foreground truncate">{group.label}</p>
+                <p className="text-[11px] font-mono text-foreground/60 line-clamp-2">{group.source} · {group.hint}</p>
               </div>
               {on && (
                 <>
-                  <span className="text-[10px] font-mono font-semibold text-foreground/75">{items.length}</span>
+                  <span className="text-[11px] font-mono font-semibold text-foreground/75">{items.length}</span>
                   <button onClick={() => live.refresh(group.id, area)} disabled={loading} title="רענן"
                     className="text-muted-foreground hover:text-primary transition-colors disabled:opacity-50">
                     {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
@@ -54,7 +54,7 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
                       value={area}
                       onChange={(e) => setAreas((p) => ({ ...p, [group.id]: e.target.value }))}
                       placeholder="סינון לפי מדינה, אזור או מילת מפתח (באנגלית)..."
-                      className="flex-1 min-w-0 bg-muted/40 border border-border rounded-md px-2 py-1 text-[10px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50"
+                      className="flex-1 min-w-0 bg-muted/40 border border-border rounded-md px-2 py-1 text-[11px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50"
                       dir="auto"
                     />
                     <button type="submit" aria-label="חפש" className="px-2 rounded-md bg-muted/60 hover:bg-primary hover:text-primary-foreground text-muted-foreground transition-all">
@@ -63,7 +63,7 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
                   </form>
                 )}
                 {group.id === "mts" && (
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/70">
+                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-foreground/70">
                     {live.counts && Object.keys(live.counts).length > 0 && (
                       <span className="text-foreground/50">
                         MTS {live.counts.mts ?? "✕"} · GeoConfirmed {live.counts.gc ?? "✕"} · Vidit {live.counts.vidit ?? "✕"}
@@ -71,13 +71,13 @@ export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, 
                     )}
                   </div>
                 )}
-                {group.filterHint && <p className="text-[9px] font-mono text-foreground/50">{group.filterHint}</p>}
-                {live.error[group.id] && <p className="text-[10px] font-mono text-red-400">{live.error[group.id]}</p>}
+                {group.filterHint && <p className="text-[11px] font-mono text-foreground/50">{group.filterHint}</p>}
+                {live.error[group.id] && <p className="text-[11px] font-mono text-red-400">{live.error[group.id]}</p>}
                 {live.updatedAt[group.id] && !loading && (
-                  <p className="text-[9px] font-mono text-foreground/50">עודכן {timeAgo(live.updatedAt[group.id])} · מתרענן אוטומטית כל 5 דקות</p>
+                  <p className="text-[11px] font-mono text-foreground/50">עודכן {timeAgo(live.updatedAt[group.id])} · מתרענן אוטומטית כל 5 דקות</p>
                 )}
                 {loading && items.length === 0 ? (
-                  <p className="flex items-center gap-1.5 text-[10px] font-mono text-foreground/60 py-1">
+                  <p className="flex items-center gap-1.5 text-[11px] font-mono text-foreground/60 py-1">
                     <Loader2 className="w-3 h-3 animate-spin" /> טוען...
                   </p>
                 ) : (

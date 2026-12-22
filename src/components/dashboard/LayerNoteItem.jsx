@@ -3,9 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { ExternalLink, Trash2 } from "lucide-react";
 import { videoEmbed } from "@/lib/videoEmbed";
 import XVideo from "./XVideo";
+import { confirmDelete } from "@/components/ui/confirm";
 
 export default function LayerNoteItem({ note, onDeleted }) {
   const remove = async () => {
+    const what = (note.title || note.text || note.url || "").trim();
+    if (!(await confirmDelete({ title: "מחיקת פריט מידע?", description: what.length > 120 ? `${what.slice(0, 117)}...` : what }))) return;
     await base44.entities.layer_notes.delete(note.id);
     onDeleted();
   };
@@ -19,11 +22,11 @@ export default function LayerNoteItem({ note, onDeleted }) {
       <div className="flex items-start gap-2">
         <div className="flex-1 min-w-0">
           {note.title && (
-            <p className="text-[11px] font-mono font-semibold text-white/80 mb-1" dir="auto">{note.title}</p>
+            <p className="text-xs font-mono font-semibold text-white/80 mb-1" dir="auto">{note.title}</p>
           )}
 
           {note.kind === "text" && (
-            <p className="text-[11px] text-white/70 whitespace-pre-wrap leading-relaxed" dir="auto">{note.text}</p>
+            <p className="text-xs text-white/70 whitespace-pre-wrap leading-relaxed" dir="auto">{note.text}</p>
           )}
 
           {note.kind === "link" && url && (
@@ -31,8 +34,8 @@ export default function LayerNoteItem({ note, onDeleted }) {
               href={linkHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1 text-[11px] font-mono text-cyan-400 hover:text-cyan-300 break-all"
-              dir="ltr"
+              className="inline-flex max-w-full items-center gap-1 text-xs font-mono text-cyan-400 hover:text-cyan-300 break-all"
+              dir="auto"
             >
               <ExternalLink className="w-3 h-3 shrink-0" />
               <span className="truncate">{note.title || url}</span>
@@ -62,7 +65,7 @@ export default function LayerNoteItem({ note, onDeleted }) {
             // A site that can't be played here: link to it instead.
             return (
               <a href={linkHref} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-400 hover:text-cyan-300 break-all" dir="ltr">
+                className="inline-flex items-center gap-1 text-xs font-mono text-cyan-400 hover:text-cyan-300 break-all" dir="auto">
                 <ExternalLink className="w-3 h-3 shrink-0" />
                 <span className="truncate">{note.title || "פתח סרטון"}</span>
               </a>
@@ -70,7 +73,7 @@ export default function LayerNoteItem({ note, onDeleted }) {
           })()}
 
           {note.kind === "video" && url && note.title && (
-            <a href={linkHref} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[10px] font-mono text-white/40 hover:text-cyan-300">
+            <a href={linkHref} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[11px] font-mono text-white/40 hover:text-cyan-300">
               <ExternalLink className="w-2.5 h-2.5" /> מקור
             </a>
           )}

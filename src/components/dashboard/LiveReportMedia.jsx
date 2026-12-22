@@ -11,7 +11,7 @@ export default function LiveReportMedia({ media = [], color = "#a855f7" }) {
 
   return (
     <section className="space-y-2">
-      <p className="text-[10px] font-mono uppercase tracking-wider text-white/40 flex items-center gap-1.5">
+      <p className="text-[11px] font-mono uppercase text-white/40 flex items-center gap-1.5">
         <ImageIcon className="w-3 h-3" style={{ color }} /> מדיה ({media.length})
       </p>
 
@@ -35,7 +35,7 @@ export default function LiveReportMedia({ media = [], color = "#a855f7" }) {
             />
           )}
           {active.sourceName && (
-            <p className="px-2 py-1 text-[10px] font-mono text-white/40" dir="auto">{active.sourceName}</p>
+            <p className="px-2 py-1 text-[11px] font-mono text-white/40" dir="auto">{active.sourceName}</p>
           )}
         </div>
       )}

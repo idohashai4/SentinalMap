@@ -32,18 +32,18 @@ function makeLiveIcon(color) {
 
 function popupHTML(item, color, saved) {
   return `
-    <div style="min-width:210px;font-family:'JetBrains Mono',monospace" dir="rtl">
+    <div style="min-width:210px;font-family:var(--font-mono)" dir="rtl">
       <div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:${color}">
         <span style="display:inline-block;width:7px;height:7px;background:${color};transform:rotate(45deg);flex-shrink:0"></span>
         ${escapeHtml(item.title)}
       </div>
-      ${item.detail ? `<div style="font-size:10px;color:#9ca3af;margin-top:4px">${escapeHtml(item.detail)}</div>` : ""}
+      ${item.detail ? `<div style="font-size:11px;color:#9ca3af;margin-top:4px">${escapeHtml(item.detail)}</div>` : ""}
       ${item.summary ? `<div style="font-size:11px;color:#e5e7eb;margin-top:5px;line-height:1.45">${escapeHtml(item.summary)}</div>` : ""}
-      <div style="font-size:10px;color:#9ca3af;margin-top:6px">${escapeHtml(item.sourceName || "")}${item.time ? ` · ${escapeHtml(item.dateOnly ? item.time.slice(0, 10) : timeAgo(item.time))}` : ""}</div>
+      <div style="font-size:11px;color:#9ca3af;margin-top:6px">${escapeHtml(item.sourceName || "")}${item.time ? ` · ${escapeHtml(item.dateOnly ? item.time.slice(0, 10) : timeAgo(item.time))}` : ""}</div>
       ${item.sourceUrl ? `<a href="${escapeHtml(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:11px;color:#60a5fa;margin-top:6px">↗ פתח מקור</a>` : item.eventId ? `<button data-live-source style="margin-top:6px;padding:0;border:0;background:none;font-family:inherit;font-size:11px;color:#60a5fa;cursor:pointer">↗ פתח מקור</button>` : ""}
       ${item.geolocationUrl ? `<a href="${escapeHtml(item.geolocationUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;font-size:11px;color:#fb923c;margin-top:4px">⌖ הגיאולוקציה</a>` : ""}
       ${item.eventId ? `<button data-live-details style="margin-top:6px;padding:0;border:0;background:none;font-family:inherit;font-size:11px;color:#22d3ee;cursor:pointer">▤ מקורות ומדיה</button>` : ""}
-      <button data-live-save ${saved ? "disabled" : ""} style="margin-top:8px;width:100%;padding:5px;border-radius:4px;border:1px solid ${color}66;background:${color}22;color:${saved ? "#9ca3af" : "#ffffff"};font-size:10px;font-family:inherit;cursor:${saved ? "default" : "pointer"}">
+      <button data-live-save ${saved ? "disabled" : ""} style="margin-top:8px;width:100%;padding:5px;border-radius:4px;border:1px solid ${color}66;background:${color}22;color:${saved ? "#9ca3af" : "#ffffff"};font-size:11px;font-family:inherit;cursor:${saved ? "default" : "pointer"}">
         ${saved ? "נשמר ✓" : "+ שמור כנקודת מחקר"}
       </button>
     </div>`;

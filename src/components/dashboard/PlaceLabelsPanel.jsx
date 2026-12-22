@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { geocodeLocation } from "@/lib/geocode";
 import { useToast } from "@/components/ui/use-toast";
 import ColorPicker from "./ColorPicker";
+import { confirmDelete } from "@/components/ui/confirm";
 
 const SIZES = [
   { id: "small", label: "קטן" },
@@ -48,7 +49,8 @@ export default function PlaceLabelsPanel({ labels = [], onChanged }) {
     }
   };
 
-  const remove = async (id) => {
+  const remove = async ({ id, name }) => {
+    if (!(await confirmDelete({ title: "מחיקת תווית?", description: `התווית "${name}" תוסר מהמפה לצמיתות.` }))) return;
     await base44.entities.place_labels.delete(id);
     onChanged?.();
   };
@@ -61,12 +63,12 @@ export default function PlaceLabelsPanel({ labels = [], onChanged }) {
           <button type="button" onClick={locate} className="shrink-0 px-2.5 rounded-md bg-secondary text-secondary-foreground text-xs font-mono hover:bg-secondary/80">איתור</button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <input type="number" step="any" value={form.latitude} onChange={(e) => update("latitude", e.target.value)} placeholder="Latitude" className={inputCls} />
-          <input type="number" step="any" value={form.longitude} onChange={(e) => update("longitude", e.target.value)} placeholder="Longitude" className={inputCls} />
+          <input type="number" step="any" value={form.latitude} onChange={(e) => update("latitude", e.target.value)} placeholder="קו רוחב" className={inputCls} />
+          <input type="number" step="any" value={form.longitude} onChange={(e) => update("longitude", e.target.value)} placeholder="קו אורך" className={inputCls} />
         </div>
         <div className="flex items-center gap-2">
           <ColorPicker value={form.color} onChange={(c) => update("color", c)} />
-          <select value={form.font_size} onChange={(e) => update("font_size", e.target.value)} className={`${inputCls} w-auto ml-auto`}>
+          <select value={form.font_size} onChange={(e) => update("font_size", e.target.value)} className={`${inputCls} w-auto ms-auto`}>
             {SIZES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
         </div>
@@ -77,12 +79,12 @@ export default function PlaceLabelsPanel({ labels = [], onChanged }) {
       </form>
 
       <div className="space-y-1 max-h-56 overflow-y-auto">
-        {labels.length === 0 && <p className="text-[10px] font-mono text-foreground/60 italic px-1">אין תוויות</p>}
+        {labels.length === 0 && <p className="text-[11px] font-mono text-foreground/60 italic px-1">אין תוויות</p>}
         {labels.map((l) => (
           <div key={l.id} className="group flex items-center gap-2 px-2 py-1 rounded-md bg-muted/20 border border-border/40">
             <span className="w-2 h-2 rounded-full shrink-0" style={{ background: l.color || "#facc15" }} />
-            <span className="flex-1 truncate text-[11px] font-mono text-foreground" dir="auto">{l.name}</span>
-            <button onClick={() => remove(l.id)} title="מחק תווית"
+            <span className="flex-1 truncate text-xs font-mono text-foreground" dir="auto">{l.name}</span>
+            <button onClick={() => remove(l)} title="מחק תווית"
               className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-muted-foreground/60 hover:text-red-400 transition-all">
               <Trash2 className="w-3 h-3" />
             </button>

@@ -42,11 +42,12 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
 
   return (
     <PanelSection
+      dir="rtl"
       icon={Layers}
       title="שכבות"
       accent="chart4"
       className={`lg:min-w-[210px] lg:max-w-[250px] lg:bg-card/90 lg:backdrop-blur-sm ${className}`}
-      action={<span className="text-[10px] font-mono font-semibold text-foreground/75">{names.length}</span>}
+      action={<span className="text-[11px] font-mono font-semibold text-foreground/75">{names.length}</span>}
       bodyClassName="p-2 space-y-2"
     >
       <div className="space-y-1">
@@ -56,13 +57,13 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
             <div key={name} className="flex items-center gap-1 group">
               <button
                 onClick={() => onToggleLayer?.(name)}
-                className={`flex-1 min-w-0 flex items-center gap-2 text-left px-2 py-1 rounded-md border transition-all text-[11px] font-mono ${
+                className={`flex-1 min-w-0 flex items-center gap-2 text-start px-2 py-1 rounded-md border transition-all text-xs font-mono ${
                   visible ? "bg-primary/10 border-primary/30 text-foreground" : "bg-muted/20 border-transparent text-foreground/60 hover:bg-muted/40"
                 }`}
               >
                 {visible ? <Eye className="w-3 h-3 shrink-0 text-primary" /> : <EyeOff className="w-3 h-3 shrink-0 text-muted-foreground/60" />}
                 <span className="truncate" dir="auto">{name}</span>
-                <span className="ml-auto text-[10px] font-semibold text-foreground/65">{counts[name] || 0}</span>
+                <span className="ms-auto text-[11px] font-semibold text-foreground/65">{counts[name] || 0}</span>
               </button>
               {name === "default" ? (
                 // Same room as the delete button on the other rows, so all rows are one width.
@@ -71,7 +72,7 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
                 </span>
               ) : (
                 confirm === name ? (
-                  <button onClick={() => removeLayer(name)} className="px-1.5 py-1 rounded text-[10px] font-mono bg-red-600 text-white hover:bg-red-500">
+                  <button onClick={() => removeLayer(name)} className="px-1.5 py-1 rounded text-[11px] font-mono bg-red-600 text-white hover:bg-red-500">
                     מחק
                   </button>
                 ) : (
@@ -94,7 +95,7 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && addLayer()}
           placeholder="שכבה חדשה..."
-          className="flex-1 min-w-0 bg-muted/40 border border-border rounded-md px-2 py-1.5 text-[10px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50"
+          className="flex-1 min-w-0 bg-muted/40 border border-border rounded-md px-2 py-1.5 text-[11px] font-mono text-foreground placeholder-muted-foreground/60 focus:outline-none focus:border-primary/50"
         />
         <button onClick={addLayer} aria-label="הוסף שכבה" className="px-2 rounded-md bg-muted/60 hover:bg-primary hover:text-primary-foreground text-muted-foreground transition-all">
           <Plus className="w-3 h-3" />
