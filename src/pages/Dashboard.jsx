@@ -344,6 +344,17 @@ export default function Dashboard() {
             </div>
             
 
+            <div className={onPhoneTab("live")}>
+            <LiveLayersPanel
+              live={live}
+              savedIds={savedLiveIds}
+              onFocus={handleFocusLive}
+              onSave={handleSaveLive}
+              onUnsave={handleUnsaveLive}
+              onDetails={setReportItem} />
+            </div>
+            
+
             <div className={onPhoneTab("points")}>
             <PointsPanel
               pois={pois}
@@ -355,17 +366,6 @@ export default function Dashboard() {
               onTopicsChanged={refreshTopics}
               onLabelsChanged={refreshLabels} />
             </div>
-
-            <div className={onPhoneTab("live")}>
-            <LiveLayersPanel
-              live={live}
-              savedIds={savedLiveIds}
-              onFocus={handleFocusLive}
-              onSave={handleSaveLive}
-              onUnsave={handleUnsaveLive}
-              onDetails={setReportItem} />
-            </div>
-            
 
             {phone &&
             <div className={onPhoneTab("layers")}>
