@@ -19,7 +19,7 @@ export const LIVE_GROUPS = [
     label: "עדכונים בזמן אמת",
     color: "#22d3ee",
     source: "Monitor the Situation + GeoConfirmed + Vidit",
-    hint: "דיווחי עימות, וגיאולוקציות מ-GeoConfirmed ו-Vidit מ-48 השעות האחרונות",
+    hint: "דיווחי עימות, וגיאולוקציות מאומתות מ-GeoConfirmed ו-Vidit מ-48 השעות האחרונות",
     searchable: true,
     filterHint: "תכלת: Monitor the Situation · כתום: GeoConfirmed · ירוק: Vidit"
   }

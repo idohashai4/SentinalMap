@@ -1,9 +1,10 @@
 // GET /api/vidit  ->  { items: [...], fetchedAt }
 //
 // Geolocations from Vidit (vidit.app), read from its public catalog (open to
-// readers without an account): every event that took place in the last 48
-// hours, and every event added to the catalog in the last 48 hours whatever
-// its date. Unreviewed machine detections are included and marked as such.
+// readers without an account): events that took place in the last 48 hours, and
+// events added to the catalog in the last 48 hours whatever their date. Only
+// verified events are taken: unreviewed machine detections ("draft") are most
+// of what is uploaded and mostly irrelevant.
 // Each item credits the analyst and links back to the event, as Vidit asks of
 // anyone reusing the work. Fetched at most once per 15 minutes, with a
 // descriptive User-Agent.
@@ -26,9 +27,7 @@ export default async function handler(req, res) {
   const from = new Date(Date.now() - 48 * 3600 * 1000).toISOString().slice(0, 10);
   const latest = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   const query = (filter, sort) => {
-    const params = new URLSearchParams({ ...filter, sort, limit: "100" });
-    params.append("status", "draft");
-    params.append("status", "geolocated");
+    const params = new URLSearchParams({ ...filter, sort, status: "geolocated", limit: "100" });
     return fetch(`${API}?${params}`, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" } }).then((r) => {
       if (!r.ok) throw new Error(`Vidit returned ${r.status}`);
       return r.json();
@@ -42,6 +41,7 @@ export default async function handler(req, res) {
     const byId = new Map();
     const take = (rows, recentlyAdded) => {
       for (const e of Array.isArray(rows) ? rows : []) {
+        if (e.status !== "geolocated") continue;
         if (!e.coords || !Number.isFinite(e.coords.lat) || !Number.isFinite(e.coords.lng)) continue;
         // A date far in the future is a typo in the source: treat it as unknown.
         const date = e.occurred_date && e.occurred_date <= latest ? e.occurred_date : null;
@@ -53,7 +53,6 @@ export default async function handler(req, res) {
           title: e.title || "",
           lat: e.coords.lat,
           lon: e.coords.lng,
-          draft: e.status === "draft",
           recentlyAdded: recentlyAdded || Boolean(prev?.recentlyAdded),
           conflicts: (e.conflicts || []).map((c) => c.name).filter(Boolean),
           tags: (e.tags || []).map((t) => t.name).filter(Boolean),

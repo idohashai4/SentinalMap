@@ -1,4 +1,4 @@
-// Geolocations from Vidit (vidit.app) that took place or were added in the last 48 hours, through the
+// Verified geolocations from Vidit (vidit.app) that took place or were added in the last 48 hours, through the
 // app's own /api/vidit function, shaped like the other live items.
 import { supabase } from "@/api/base44Client";
 
@@ -30,7 +30,6 @@ export async function fetchVidit(query = "") {
         title: e.title || "גיאולוקציה",
         summary: "",
         detail: [
-          e.draft && "זיהוי אוטומטי, לא נבדק",
           ...(e.conflicts || []),
           e.analyst && `גיאולוקציה: @${e.analyst}`,
           when && (e.recentlyAdded ? `${when} · נוסף למאגר ב-48 השעות האחרונות` : when),
@@ -38,7 +37,7 @@ export async function fetchVidit(query = "") {
         // Only the day is known: it sorts after reports from that day that carry an exact time.
         time: e.date ? `${e.date}T00:00:00Z` : null,
         dateOnly: true,
-        sourceName: e.draft ? "Vidit · זיהוי אוטומטי" : "Vidit",
+        sourceName: "Vidit",
         sourceUrl: e.url,
       };
     });
