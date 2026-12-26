@@ -6,8 +6,8 @@ import LiveLayerList from "./LiveLayerList";
 import AutoLayerRow from "./AutoLayerRow";
 import { AUTO_LAYERS } from "@/lib/autoLayers";
 
-// The order the user asked for. Military aircraft joins the end once its feed works.
-const ORDER = ["mts", "front", "nature", "quakes", "alerts"];
+// The order the user asked for.
+const ORDER = ["mts", "front", "israel", "nature", "quakes", "alerts", "aircraft"];
 
 // Live external feeds: switch a feed on to load it onto the map and into the list.
 export default function LiveLayersPanel({ live, auto, savedIds = [], onFocus, onSave, onUnsave, onDetails }) {

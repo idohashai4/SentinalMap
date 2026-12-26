@@ -18,6 +18,7 @@ import ResearcherTool from "./ResearcherTool";
 import CoordinateJump from "./CoordinateJump";
 import LiveLayer from "./LiveLayer";
 import AutoLayers from "./AutoLayers";
+import AircraftFilter from "./AircraftFilter";
 import BasemapMenu from "./BasemapMenu";
 import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
@@ -570,6 +571,12 @@ export default function ThreatMap({
           savedIds={savedLiveIds}
           onDetails={onLiveDetails} />
       </MapContainer>
+
+      {autoLayers?.enabled.aircraft && (
+        <div data-map-overlay className="absolute bottom-9 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000]">
+          <AircraftFilter auto={autoLayers} />
+        </div>
+      )}
 
       <LayersPanel
         className="hidden lg:block lg:w-auto lg:absolute lg:bottom-10 lg:left-3 lg:z-[1000]"

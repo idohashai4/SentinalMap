@@ -2,15 +2,29 @@
 // and each can be switched off. They are drawn under the user's own shapes and
 // points and never take a click meant for them.
 import { supabase } from "@/api/base44Client";
+import { AREA_PARTS, readParts } from "@/lib/areaParts";
 
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+// `everyMs` is how often a layer that is on looks again; areas are read again from
+// their publisher only after `keepMs`.
 export const AUTO_LAYERS = [
   { id: "alerts", label: "צבע אדום", color: "#ef4444", everyMs: 15 * 1000, hint: "התרעות פיקוד העורף דרך צבע אדום, מקור לא רשמי" },
-  { id: "front", label: "קו החזית באוקראינה", color: "#b91c1c", everyMs: 3 * 3600 * 1000, hint: "שטח כבוש לפי DeepState, מתעדכן פעם ביום" },
-  { id: "aircraft", label: "מטוסים צבאיים", color: "#e2e8f0", everyMs: 30 * 1000, hint: "מטוסים שמשדרים מיקום, לפי adsb.lol. הכיסוי חלקי באזורי לחימה" },
+  { id: "front", label: "קווי חזית", color: "#b91c1c", everyMs: 5 * MINUTE, keepMs: 3 * HOUR, hint: "מי שולט בשטח באזורי לחימה" },
+  { id: "israel", label: "ישראל: קווים ושטחים", color: "#facc15", everyMs: 5 * MINUTE, keepMs: 12 * HOUR, hint: "הקו הצהוב בעזה ובלבנון, וחלוקת הקרקעות ביו\"ש" },
+  { id: "aircraft", label: "מטוסים", color: "#facc15", everyMs: 30 * 1000, hint: "מטוסים שמשדרים מיקום. הכיסוי חלקי באזורי לחימה" },
 ];
 
-// Alerts are on from the start; the user's choice is remembered after that.
-export const AUTO_DEFAULTS = { alerts: true, front: true, aircraft: false };
+// The user's choices are remembered after the first visit.
+export const AUTO_DEFAULTS = { alerts: true, front: true, israel: false, aircraft: false };
+
+// What can be switched on and off inside a layer.
+export const AIRCRAFT_KINDS = [
+  { id: "military", label: "צבאי", color: "#facc15", on: true },
+  { id: "civil", label: "אזרחי", color: "#7dd3fc", on: true },
+];
+export const partsOf = (layerId) => (layerId === "aircraft" ? AIRCRAFT_KINDS : AREA_PARTS[layerId] || []);
 
 const THREATS = {
   0: "ירי רקטות וטילים",
@@ -54,25 +68,21 @@ async function fetchAlerts() {
   return mergeAlerts(body.active, body.recent);
 }
 
-const FRONT = "https://raw.githubusercontent.com/cyterat/deepstate-map-data/main/data/deepstatemap_data_";
+// The part of the world the map shows; aircraft are read around it.
+export const mapView = { lat: 31.4, lon: 35.1, dist: 250 };
 
-// One file per day; today's appears during the morning, so step back to the newest.
-export async function fetchFront(now = new Date()) {
-  for (let back = 0; back < 7; back++) {
-    const day = new Date(now.getTime() - back * 86400000).toISOString().slice(0, 10);
-    const res = await fetch(`${FRONT}${day.replace(/-/g, "")}.geojson`);
-    if (res.status === 404) continue;
-    if (!res.ok) throw new Error(`front line failed (${res.status})`);
-    const geojson = await res.json();
-    if (!geojson.features?.length) continue;
-    return { day, geojson };
-  }
-  throw new Error("no front line file from the last week");
-}
+const fetchAircraft = async () => {
+  const { lat, lon, dist } = mapView;
+  const body = await getOwn(`/api/aircraft?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&dist=${dist}`);
+  return { items: body.items || [], source: body.source };
+};
 
-const fetchAircraft = async () => (await getOwn("/api/aircraft")).items || [];
+const fetchAreas = (layerId) => (isPartOn) => {
+  const { keepMs } = AUTO_LAYERS.find((l) => l.id === layerId);
+  return readParts(AREA_PARTS[layerId].filter((p) => isPartOn(p)), keepMs);
+};
 
-export const AUTO_FETCHERS = { alerts: fetchAlerts, front: fetchFront, aircraft: fetchAircraft };
+export const AUTO_FETCHERS = { alerts: fetchAlerts, front: fetchAreas("front"), israel: fetchAreas("israel"), aircraft: fetchAircraft };
 
 // Outlines of the alert areas (from eladnava/pikud-haoref-api, Apache-2.0),
 // loaded only when there is an alert to draw.

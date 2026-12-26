@@ -19,7 +19,7 @@
       "maxDuration": 15
     },
     "api/aircraft.js": {
-      "maxDuration": 15
+      "maxDuration": 25
     }
   },
   "headers": [
