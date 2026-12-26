@@ -43,9 +43,8 @@ async function editedOn(url) {
 const INSS = "https://services-eu1.arcgis.com/cOhMqNf3ihcdtO7J/arcgis/rest/services";
 const IOM = "https://services6.arcgis.com/CWNTZEiDIOVhaMLA/arcgis/rest/services";
 const CIVIL_ADMIN = "https://services7.arcgis.com/LNelXmPD58p66zmN/arcgis/rest/services";
-const civilAdmin = (service) => `${CIVIL_ADMIN}/${encodeURIComponent(service)}/FeatureServer/0`;
-const STATE_LAND = civilAdmin("בעלויות_קרקע_-_חופש_המידע");
-const AREA_ABC = civilAdmin("ABCarea");
+const STATE_LAND = `${CIVIL_ADMIN}/${encodeURIComponent("בעלויות_קרקע_-_חופש_המידע")}/FeatureServer/0`;
+const AREA_ABC = `${CIVIL_ADMIN}/ABCarea/FeatureServer/0`;
 const YOSH_ORDERS = "https://services-eu1.arcgis.com/DI4iI0B7NY22mpeS/arcgis/rest/services/YOSH_TZAVIM_FULL_WFL1/FeatureServer";
 const JUDEA_SAMARIA = "https://services2.arcgis.com/xMRYm7cNgdR5RN6F/arcgis/rest/services/Judea_Samaria/FeatureServer/0";
 
@@ -158,12 +157,6 @@ const GAZA = {
   "Coordination line June 2026": ["#fb923c", "קו התיאום, יוני 2026"],
 };
 
-// A layer that is one kind of thing in one colour, with the publisher's own date.
-const readDated = (url) => async () => {
-  const [geojson, asOf] = await Promise.all([readArcgis(url), editedOn(url)]);
-  return { geojson, asOf };
-};
-
 // z: height of the part's own pane; all are under the user's shapes (400).
 export const AREA_PARTS = {
   front: [
@@ -237,18 +230,6 @@ export const AREA_PARTS = {
       legend: legendOf(LAND, ["5", "2", "4"]),
     },
     {
-      id: "towns", label: "תחומי שיפוט של יישובים", source: "המנהל האזרחי", z: 347, on: false,
-      read: readDated(civilAdmin("צוי_בדבר_תחום_שיפוט_ישוב__חופש_המידע")),
-      style: () => filled("#22d3ee", 0.1, 2),
-      legend: [{ color: "#22d3ee", label: "תחום השיפוט שבצו" }],
-    },
-    {
-      id: "firing", label: "שטחי אש", source: "המנהל האזרחי", z: 343, on: false,
-      read: readDated(civilAdmin("שטחי_אש_חופש_המידע")),
-      style: () => filled("#f43f5e", 0.18, 1.5),
-      legend: [{ color: "#f43f5e", label: "שטחי אש ושטחים סגורים" }],
-    },
-    {
       // The newest order in this source is from the end of 2009. Orders whose end
       // date has passed are left out; no end date is stored as 1899.
       id: "seizure", label: "צווי תפיסה", source: "אשכול יהודה ושומרון", z: 346, on: false,
@@ -258,12 +239,6 @@ export const AREA_PARTS = {
       }),
       style: () => filled("#f97316", 0.4, 1),
       legend: [{ color: "#f97316", label: "צווים שלא נקבע להם סיום, או שטרם פגו" }],
-    },
-    {
-      id: "expropriation", label: "צווי הפקעה", source: "המנהל האזרחי", z: 346, on: false,
-      read: readDated(civilAdmin("צווי_הפקעה_חופש_המידע")),
-      style: () => filled("#14b8a6", 0.4, 1),
-      legend: [{ color: "#14b8a6", label: "שטח שהופקע" }],
     },
     {
       // Area C is what is left of the whole region, so the region is drawn first.
