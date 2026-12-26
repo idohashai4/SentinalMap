@@ -9,24 +9,26 @@ import { isAllowedUser } from "./_auth.js";
 
 const USER_AGENT = "SentinelPulse/1.0 (private research map)";
 const CACHE_MS = 20 * 1000;
+const MIL_CACHE_MS = 60 * 1000; // the worldwide military list
 const STALE_MS = 2 * 60 * 1000; // older positions would put aircraft in the wrong place
+const GAP_MS = 1100; // both sources ask for at most one request per second
 
 const SOURCES = [
   {
     name: "adsb.lol",
     mil: "https://api.adsb.lol/v2/mil",
     near: (lat, lon, dist) => `https://api.adsb.lol/v2/point/${lat}/${lon}/${dist}`,
-    gapMs: 0,
   },
   {
     name: "adsb.fi",
     mil: "https://opendata.adsb.fi/api/v2/mil",
     near: (lat, lon, dist) => `https://opendata.adsb.fi/api/v3/lat/${lat}/lon/${lon}/dist/${dist}`,
-    gapMs: 1100, // one request per second
   },
 ];
 let preferred = 0; // the source that answered last
 const cache = new Map(); // place -> { at, items, source }
+const reading = new Map(); // place -> the read under way, shared by whoever asks meanwhile
+let military = { at: 0, ac: [] };
 
 // Drones that fly for armed forces but are listed without the military flag.
 const MILITARY_TYPES = new Set(["HRON", "Q9", "Q4"]);
@@ -60,18 +62,38 @@ export function mergeAircraft(mil, near) {
   return [...byId.values()];
 }
 
-async function getAircraft(url) {
-  const r = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
-  if (!r.ok) throw new Error(`answered ${r.status}`);
-  const body = await r.json();
-  if (!Array.isArray(body.ac)) throw new Error("sent an unexpected answer");
-  return body.ac;
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// One request at a time to each source, with the gap it asks for. The server's
+// address is shared with others, so a "too many requests" gets one more try.
+const queues = new Map();
+function getAircraft(source, url) {
+  const turn = (queues.get(source.name) || Promise.resolve()).then(async () => {
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(5000) });
+      if (r.status === 429 && attempt === 0) { await wait(GAP_MS + Math.random() * 600); continue; }
+      if (!r.ok) throw new Error(`answered ${r.status}`);
+      const body = await r.json();
+      if (!Array.isArray(body.ac)) throw new Error("sent an unexpected answer");
+      return body.ac;
+    }
+  });
+  queues.set(source.name, turn.catch(() => {}).then(() => wait(GAP_MS)));
+  return turn;
 }
 
 async function readSource(source, place) {
-  const near = await getAircraft(source.near(...place));
-  if (source.gapMs) await new Promise((done) => setTimeout(done, source.gapMs));
-  return mergeAircraft(await getAircraft(source.mil), near);
+  const near = await getAircraft(source, source.near(...place));
+  if (Date.now() - military.at >= MIL_CACHE_MS) {
+    try {
+      military = { at: Date.now(), ac: await getAircraft(source, source.mil) };
+    } catch (e) {
+      // What is near the map is still worth showing.
+      console.error(`aircraft: ${source.name} military list ${e.message}`);
+      if (Date.now() - military.at > STALE_MS) military = { at: 0, ac: [] };
+    }
+  }
+  return mergeAircraft(military.ac, near);
 }
 
 export async function readAircraft(place) {
@@ -108,7 +130,8 @@ export default async function handler(req, res) {
   let hit = cache.get(key);
   if (!hit || Date.now() - hit.at >= CACHE_MS) {
     try {
-      hit = await readAircraft(place);
+      if (!reading.has(key)) reading.set(key, readAircraft(place).finally(() => reading.delete(key)));
+      hit = await reading.get(key);
       cache.set(key, hit);
       for (const [k, v] of cache) if (Date.now() - v.at > STALE_MS) cache.delete(k);
     } catch (e) {
