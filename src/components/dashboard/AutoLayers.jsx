@@ -8,11 +8,12 @@ const escapeHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "
 
 // Own panes under the user's shapes (Leaflet draws those at 400). They let every
 // click through, so shapes and drawing work the same with a layer on or off.
-function usePane(name, zIndex) {
+function usePane(name, zIndex, opacity = 1) {
   const map = useMap();
   if (!map.getPane(name)) {
     const pane = map.createPane(name);
     pane.style.zIndex = zIndex;
+    pane.style.opacity = opacity;
     pane.style.pointerEvents = "none";
   }
   return map;
@@ -22,7 +23,7 @@ function usePane(name, zIndex) {
 // thousands of shapes.
 function AreaLayer({ part, geojson }) {
   const pane = `auto-${part.id}`;
-  const map = usePane(pane, part.z);
+  const map = usePane(pane, part.z, part.opacity);
   useEffect(() => {
     if (!geojson) return;
     const renderer = L.canvas({ pane, padding: 0.3 });

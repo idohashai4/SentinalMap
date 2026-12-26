@@ -16,12 +16,12 @@ async function getJson(url) {
 
 // Every shape of one ArcGIS layer. `tolerance` drops detail finer than that many
 // degrees (0.0002 is about 20 metres).
-export async function readArcgis(url, { fields = "", where = "1=1", tolerance = 0.0002 } = {}) {
+export async function readArcgis(url, { fields = "", where = "1=1", tolerance = 0.0002, precision = 4 } = {}) {
   const features = [];
   for (let page = 0; page < 20; page++) {
     const query = new URLSearchParams({
       where, outFields: fields, outSR: "4326", maxAllowableOffset: String(tolerance),
-      geometryPrecision: "4", resultOffset: String(features.length), f: "geojson",
+      geometryPrecision: String(precision), resultOffset: String(features.length), f: "geojson",
     });
     const body = await getJson(`${url}/query?${query}`);
     features.push(...(body.features || []));
@@ -44,6 +44,10 @@ const INSS = "https://services-eu1.arcgis.com/cOhMqNf3ihcdtO7J/arcgis/rest/servi
 const IOM = "https://services6.arcgis.com/CWNTZEiDIOVhaMLA/arcgis/rest/services";
 const CIVIL_ADMIN = "https://services7.arcgis.com/LNelXmPD58p66zmN/arcgis/rest/services";
 const STATE_LAND = `${CIVIL_ADMIN}/${encodeURIComponent("בעלויות_קרקע_-_חופש_המידע")}/FeatureServer/0`;
+// Kinds of land the Civil Administration no longer publishes: a public copy of its
+// own ownership layer from August 2018, and Regavim's copy with data up to October 2021.
+const LAND_2018 = "https://services5.arcgis.com/jT9QGg5EVnLcQqRI/arcgis/rest/services/Baalut_Karka_Most_Updated/FeatureServer/2";
+const LAND_2021 = `https://services2.arcgis.com/nRuYLb9nXNGlfBWa/arcgis/rest/services/${encodeURIComponent("2022בעלות")}/FeatureServer/104`;
 const AREA_ABC = `${CIVIL_ADMIN}/ABCarea/FeatureServer/0`;
 const JUDEA_SAMARIA = "https://services2.arcgis.com/xMRYm7cNgdR5RN6F/arcgis/rest/services/Judea_Samaria/FeatureServer/0";
 
@@ -129,14 +133,36 @@ const ZONES = {
   9: ["#86efac", "שמורה"], 10: ["#ea580c", "H1 בחברון"], 11: ["#38bdf8", "H2 בחברון"],
 };
 const LAND = {
-  5: ["#a855f7", "רשומות בטאבו"], 2: ["#ec4899", "מוכרזות אחרי 1998"], 4: ["#6366f1", "עברו קו כחול אחרי 2004"],
+  state: ["#6366f1", "אדמות מדינה"], tabu: ["#004da8", "רשומות בטאבו"], custodian: ["#22d3ee", "בניהול הממונה"],
+  jewish: ["#ec4899", "אדמות יהודים"], bought: ["#fbcfe8", "רכישות ישראליות"],
+  waqf: ["#15803d", "ווקף"], church: ["#b45309", "כנסייה"],
 };
+// The code each source gives a kind of land -> our group.
+const LAND_GROUP = {
+  1: "state", 2: "state", 3: "state", 4: "state", 7: "state", 5: "tabu", 6: "tabu", 13: "custodian",
+  8: "jewish", 9: "jewish", 10: "bought", 11: "waqf", 12: "church",
+};
+// Reads the wanted kinds from several sources and draws the groups in the order
+// given, the last on top. Many are single plots, so they are read at about 5 metres. One silent source does not hide what the others have.
+async function readLand(sources, order) {
+  const reads = await Promise.allSettled(sources.map(async ([url, field, codes]) => {
+    const { features } = await readArcgis(url, { fields: field, where: `${field} IN (${codes})`, tolerance: 0.00005, precision: 5 });
+    return features.map((f) => ({ ...f, properties: { group: LAND_GROUP[f.properties[field]] } }));
+  }));
+  const features = reads.flatMap((r) => r.value || []);
+  if (!features.length) throw reads[0].reason;
+  features.sort((x, y) => order.indexOf(x.properties.group) - order.indexOf(y.properties.group));
+  return { geojson: { type: "FeatureCollection", features }, partial: reads.some((r) => r.status === "rejected") };
+}
+// Solid colour on a see-through pane, so that sources that overlap do not darken each other.
+const landStyle = ({ group }) => filled(LAND[group][0], 1, 0.8);
 const GAZA = {
   "Yellow Edge": ["#facc15", "הקו הצהוב"],
   "Coordination line June 2026": ["#fb923c", "קו התיאום, יוני 2026"],
 };
 
 // z: height of the part's own pane; all are under the user's shapes (400).
+// opacity: of the whole pane, 1 when missing.
 export const AREA_PARTS = {
   front: [
     {
@@ -206,13 +232,25 @@ export const AREA_PARTS = {
       legend: [{ color: "#facc15", label: "השטח שבתוך הקו" }],
     },
     {
-      id: "state", label: "אדמות מדינה ביו\"ש", source: "המנהל האזרחי", z: 345, on: true,
+      id: "state", label: "אדמות מדינה ביו\"ש", source: "המנהל האזרחי. ישנות: 2018, ניהול הממונה: 2021", z: 345, opacity: 0.55, on: true,
       read: async () => {
-        const [geojson, asOf] = await Promise.all([readArcgis(STATE_LAND, { fields: "type" }), editedOn(STATE_LAND)]);
-        return { geojson, asOf };
+        const [land, edited] = await Promise.all([
+          readLand([[STATE_LAND, "type", "2,4,5"], [LAND_2018, "TYPE_", "1,3,6,7,13"], [LAND_2021, "TYPE", "13"]], ["state", "tabu", "custodian"]),
+          editedOn(STATE_LAND).catch(() => ""),
+        ]);
+        return { geojson: land.geojson, asOf: edited && land.partial ? `${edited}, חלק מהשטחים לא נטענו` : edited };
       },
-      style: (p) => filled((LAND[p.type] || UNKNOWN)[0], 0.45, 0.8),
-      legend: legendOf(LAND, ["5", "2", "4"]),
+      style: landStyle,
+      legend: legendOf(LAND, ["state", "tabu", "custodian"]),
+    },
+    {
+      id: "owners", label: "אדמות יהודים, ווקף וכנסייה ביו\"ש", source: "עותק של שכבת המנהל האזרחי, ורגבים", z: 346, opacity: 0.6, on: true,
+      read: async () => {
+        const land = await readLand([[LAND_2018, "TYPE_", "8,9,10,11,12"], [LAND_2021, "TYPE", "8,9"]], ["waqf", "church", "jewish", "bought"]);
+        return { geojson: land.geojson, asOf: land.partial ? "2018-2021, חלק מהשטחים לא נטענו" : "2018-2021" };
+      },
+      style: landStyle,
+      legend: legendOf(LAND, ["jewish", "bought", "waqf", "church"]),
     },
     {
       // Area C is what is left of the whole region, so the region is drawn first.
