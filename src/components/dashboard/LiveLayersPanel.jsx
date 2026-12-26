@@ -3,13 +3,15 @@ import { Radio, RefreshCw, Loader2, Search } from "lucide-react";
 import { LIVE_GROUPS, timeAgo } from "@/lib/liveFeeds";
 import PanelSection from "./PanelSection";
 import LiveLayerList from "./LiveLayerList";
+import AutoLayerRows from "./AutoLayerRows";
 
 // Live external feeds: switch a feed on to load it onto the map and into the list.
-export default function LiveLayersPanel({ live, savedIds = [], onFocus, onSave, onUnsave, onDetails }) {
+export default function LiveLayersPanel({ live, auto, savedIds = [], onFocus, onSave, onUnsave, onDetails }) {
   const [areas, setAreas] = useState({});
 
   return (
     <PanelSection foldKey="live" icon={Radio} title="שכבות חיות" accent="chart4" bodyClassName="p-2.5 space-y-2">
+      {auto && <AutoLayerRows auto={auto} />}
       {LIVE_GROUPS.map((group) => {
         const on = live.enabled[group.id];
         const loading = live.loading[group.id];

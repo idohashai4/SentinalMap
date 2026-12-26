@@ -10,6 +10,7 @@ import TopicsPanel from "@/components/dashboard/TopicsPanel";
 import LiveLayersPanel from "@/components/dashboard/LiveLayersPanel";
 import LiveReportPanel from "@/components/dashboard/LiveReportPanel";
 import useLiveLayers from "@/hooks/useLiveLayers";
+import useAutoLayers from "@/hooks/useAutoLayers";
 import { fetchEventSourceUrl } from "@/lib/monitorSituationFeed";
 import { LIVE_COLORS, LIVE_TOPIC } from "@/lib/liveFeeds";
 import { useToast } from "@/components/ui/use-toast";
@@ -57,6 +58,7 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const live = useLiveLayers();
+  const auto = useAutoLayers();
   const [savedLiveIds, setSavedLiveIds] = useState(() => {
     try {return JSON.parse(localStorage.getItem("live_saved_ids") || "[]");} catch {return [];}
   });
@@ -300,6 +302,7 @@ export default function Dashboard() {
                 customLayerNames={customLayerNames}
                 onLayerNamesChange={setCustomLayerNames}
                 liveItems={activeLiveItems}
+                autoLayers={auto}
                 savedLiveIds={savedLiveIds}
                 onLiveSave={handleSaveLive}
                 onLiveDetails={setReportItem}
@@ -347,6 +350,7 @@ export default function Dashboard() {
             <div className={onPhoneTab("live")}>
             <LiveLayersPanel
               live={live}
+              auto={auto}
               savedIds={savedLiveIds}
               onFocus={handleFocusLive}
               onSave={handleSaveLive}

@@ -17,6 +17,7 @@ import TranslationTool from "./TranslationTool";
 import ResearcherTool from "./ResearcherTool";
 import CoordinateJump from "./CoordinateJump";
 import LiveLayer from "./LiveLayer";
+import AutoLayers from "./AutoLayers";
 import BasemapMenu from "./BasemapMenu";
 import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
@@ -321,6 +322,9 @@ const BASEMAPS = [
   { id: "hybrid",       label: "HYBRID", icon: <Satellite className="w-3 h-3" /> },
 ];
 
+// The map opens on Israel on every visit.
+const ISRAEL = [[29.45, 34.2], [33.35, 35.95]];
+
 export default function ThreatMap({
   pois = [],
   topics = [],
@@ -340,6 +344,7 @@ export default function ThreatMap({
   customLayerNames = [],
   onLayerNamesChange,
   liveItems = [],
+  autoLayers,
   savedLiveIds = [],
   onLiveSave,
   onLiveDetails,
@@ -511,8 +516,7 @@ export default function ThreatMap({
       </div>
 
       <MapContainer
-        center={[33.1, 35.2]}
-        zoom={9}
+        bounds={ISRAEL}
         className="w-full h-full"
         style={{ minHeight: "100%" }}
         zoomControl={true}
@@ -558,6 +562,7 @@ export default function ThreatMap({
         <ShapesLayer subscribe={subscribe} getShapes={getShapes} onShapeClick={handleShapeClick} />
         <MapLabelsLayer subscribe={subscribe} getShapes={getShapes} labels={placeLabels} />
         <PointsLayer subscribe={subscribe} getPoints={getPoints} getTopicColor={getTopicColor} onDelete={onPoiDelete} />
+        {autoLayers && <AutoLayers auto={autoLayers} />}
         <LiveLayer
           subscribe={subscribe}
           getItems={getLiveItems}
