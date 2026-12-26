@@ -3,7 +3,11 @@ import { Radio, RefreshCw, Loader2, Search } from "lucide-react";
 import { LIVE_GROUPS, timeAgo } from "@/lib/liveFeeds";
 import PanelSection from "./PanelSection";
 import LiveLayerList from "./LiveLayerList";
-import AutoLayerRows from "./AutoLayerRows";
+import AutoLayerRow from "./AutoLayerRow";
+import { AUTO_LAYERS } from "@/lib/autoLayers";
+
+// The order the user asked for. Military aircraft joins the end once its feed works.
+const ORDER = ["mts", "front", "nature", "quakes", "alerts"];
 
 // Live external feeds: switch a feed on to load it onto the map and into the list.
 export default function LiveLayersPanel({ live, auto, savedIds = [], onFocus, onSave, onUnsave, onDetails }) {
@@ -11,8 +15,10 @@ export default function LiveLayersPanel({ live, auto, savedIds = [], onFocus, on
 
   return (
     <PanelSection foldKey="live" icon={Radio} title="שכבות חיות" accent="chart4" bodyClassName="p-2.5 space-y-2">
-      {auto && <AutoLayerRows auto={auto} />}
-      {LIVE_GROUPS.map((group) => {
+      {ORDER.map((id) => {
+        const layer = AUTO_LAYERS.find((l) => l.id === id);
+        if (layer) return auto && <AutoLayerRow key={id} layer={layer} auto={auto} />;
+        const group = LIVE_GROUPS.find((g) => g.id === id);
         const on = live.enabled[group.id];
         const loading = live.loading[group.id];
         const area = areas[group.id] || "";

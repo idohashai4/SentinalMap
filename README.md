@@ -16,7 +16,7 @@
 
 - **צבע אדום** — `api/alerts.js`, כל 15 שניות, מ-tzevaadom.co.il. מקור לא רשמי, לתיעוד ומחקר בלבד. גבולות היישובים ב-`public/alert-areas.json` מתוך eladnava/pikud-haoref-api (רישיון Apache-2.0).
 - **קו החזית באוקראינה** — קובץ יומי של DeepState מתוך cyterat/deepstate-map-data (GPL-3.0), נטען ישירות מ-GitHub.
-- **מטוסים צבאיים** — `api/aircraft.js`, כל 30 שניות, מ-adsb.lol (נתונים ברישיון ODbL).
+- **מטוסים צבאיים** — `api/aircraft.js`, כל 30 שניות, מ-adsb.lol (נתונים ברישיון ODbL). מוסתר מהרשימה עד שהמקור יענה מהשרת.
 
 ## פרטיות
 
