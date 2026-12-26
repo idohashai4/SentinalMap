@@ -45,7 +45,6 @@ const IOM = "https://services6.arcgis.com/CWNTZEiDIOVhaMLA/arcgis/rest/services"
 const CIVIL_ADMIN = "https://services7.arcgis.com/LNelXmPD58p66zmN/arcgis/rest/services";
 const STATE_LAND = `${CIVIL_ADMIN}/${encodeURIComponent("בעלויות_קרקע_-_חופש_המידע")}/FeatureServer/0`;
 const AREA_ABC = `${CIVIL_ADMIN}/ABCarea/FeatureServer/0`;
-const YOSH_ORDERS = "https://services-eu1.arcgis.com/DI4iI0B7NY22mpeS/arcgis/rest/services/YOSH_TZAVIM_FULL_WFL1/FeatureServer";
 const JUDEA_SAMARIA = "https://services2.arcgis.com/xMRYm7cNgdR5RN6F/arcgis/rest/services/Judea_Samaria/FeatureServer/0";
 
 const FRONT = "https://raw.githubusercontent.com/cyterat/deepstate-map-data/main/data/deepstatemap_data_";
@@ -214,17 +213,6 @@ export const AREA_PARTS = {
       },
       style: (p) => filled((LAND[p.type] || UNKNOWN)[0], 0.45, 0.8),
       legend: legendOf(LAND, ["5", "2", "4"]),
-    },
-    {
-      // The newest order in this source is from the end of 2009. Orders whose end
-      // date has passed are left out; no end date is stored as 1899.
-      id: "seizure", label: "צווי תפיסה", source: "אשכול יהודה ושומרון", z: 346, on: false,
-      read: async () => ({
-        geojson: await readArcgis(`${YOSH_ORDERS}/12`, { where: "TO_DATE IS NULL OR TO_DATE < DATE '1901-01-01' OR TO_DATE > CURRENT_DATE" }),
-        asOf: "31.12.2009",
-      }),
-      style: () => filled("#f97316", 0.4, 1),
-      legend: [{ color: "#f97316", label: "צווים שלא נקבע להם סיום, או שטרם פגו" }],
     },
     {
       // Area C is what is left of the whole region, so the region is drawn first.
