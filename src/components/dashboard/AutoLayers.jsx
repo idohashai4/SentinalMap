@@ -32,7 +32,6 @@ function AreaLayer({ part, geojson }) {
       interactive: false,
       attribution: `${part.label}: ${part.source}`,
       style: (feature) => part.style(feature.properties || {}),
-      pointToLayer: (_, latlng) => L.circleMarker(latlng, { pane, renderer, interactive: false }),
     }).addTo(map);
     return () => { layer.remove(); renderer.remove(); };
   }, [map, pane, part, geojson]);

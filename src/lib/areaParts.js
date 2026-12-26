@@ -109,42 +109,22 @@ const monitorPart = (id, label, on, sides) => ({
   legend: [...Object.values(sides), CONTESTED].map(([color, name]) => ({ color, label: name })),
 });
 
-// Syria: Wikipedia's map of towns, a dot in the colour of whoever holds the town.
-const SYRIA_TOWNS = "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=revisions&rvprop=content|timestamp&rvslots=main&titles=Module:Syrian%20Civil%20War%20detailed%20map";
-const SYRIA = {
-  grey: ["#22c55e", "הממשל הסורי וצבא טורקיה"],
-  yellow: ["#eab308", "ה-SDF לשעבר, כיום בצבא סוריה"],
-  lime: ["#f97316", "מיליציות דרוזיות"],
-  blue: ["#60a5fa", "צה\"ל"],
-  red: ["#ef4444", "רוסיה"],
-  black: ["#111827", "דאעש"],
-};
-const TOWN = /\{\s*lat\s*=\s*"?([\d.]+)"?\s*,\s*long\s*=\s*"?([\d.]+)"?\s*,\s*mark\s*=\s*"([^"]+)"\s*,\s*marksize\s*=\s*"?(\d+)/g;
-const TOWN_MARK = /^(?:map-dot|location dot|dot)[-_ ](grey|yellow|lime|blue|red|black)(?![a-z])/i;
-export function parseTowns(text) {
-  const features = [];
-  // Lines that start with -- are switched off by the editors.
-  for (const [, lat, lon, mark, size] of text.replace(/^\s*--.*$/gm, "").matchAll(TOWN)) {
-    const side = mark.match(TOWN_MARK)?.[1].toLowerCase();
-    // Government towns fill the country, so only the larger ones are drawn.
-    if (!side || (side === "grey" && Number(size) < 7)) continue;
-    features.push({
-      type: "Feature",
-      properties: { side, size: Number(size) },
-      geometry: { type: "Point", coordinates: [Number(lon), Number(lat)] },
-    });
-  }
-  return features;
-}
-async function readSyria() {
-  const body = await getJson(SYRIA_TOWNS);
-  const last = body.query?.pages?.[0]?.revisions?.[0];
-  const features = parseTowns(last?.slots?.main?.content || "");
-  if (features.length < 50) throw new Error("no towns in the Syria map");
-  return { geojson: { type: "FeatureCollection", features }, asOf: showDate(last.timestamp) };
-}
-
 // value in the source -> [colour, Hebrew name]
+const SYRIA = {
+  "Syrian Government": ["#22c55e", "הממשל הסורי"],
+  "Syrian Democratic Force": ["#eab308", "הכוחות הכורדיים (SDF)"],
+  "Turkish-backed forces": ["#14b8a6", "כוחות בגיבוי טורקי"],
+  "Al-Tanf Garrison": ["#3b82f6", "אל-תנף"],
+  "Druze Region": ["#f97316", "האזור הדרוזי"],
+  UNDOF: ["#93c5fd", "אזור החיץ של האו\"ם"],
+};
+// The US State Department's world boundary lines. Unlabelled is an ordinary border.
+const BOUNDARIES = "https://services6.arcgis.com/R6wlO6UHmSzqm9Vs/arcgis/rest/services/DoS_LSIB_11_3_1_G99_5/FeatureServer/0";
+const INDIA = {
+  "Line of Actual Control": ["#ef4444", "קו השליטה בפועל מול סין (LAC)"],
+  "1972 Line of Control": ["#f59e0b", "קו השליטה מול פקיסטן בקשמיר (LoC)"],
+  border: ["#fda4af", "שאר הגבול בין הודו לסין"],
+};
 const ZONES = {
   6: ["#ea580c", "A"], 7: ["#fde047", "B"], C: ["#60a5fa", "C"],
   9: ["#86efac", "שמורה"], 10: ["#ea580c", "H1 בחברון"], 11: ["#38bdf8", "H2 בחברון"],
@@ -170,31 +150,37 @@ export const AREA_PARTS = {
       HOUTHI: ["#22c55e", "חות'ים"], ROYG: ["#f59e0b", "הממשלה וכוחות בגיבוי סעודיה"],
     }),
     {
-      id: "syria", label: "סוריה", source: "ויקיפדיה", z: 348, on: true,
-      read: readSyria,
-      style: ({ side, size }) => ({
-        radius: Math.min(7, 1.5 + size / 4), color: "#0f172a", weight: 0.8, opacity: 0.9, fillColor: SYRIA[side][0], fillOpacity: 0.85,
-      }),
+      // The publisher last updated it in January 2026; the panel shows that date.
+      id: "syria", label: "סוריה", source: "INSS", z: 348, on: true,
+      read: async () => {
+        const url = `${INSS}/Map_Syria_2024/FeatureServer/16`;
+        const [geojson, asOf] = await Promise.all([readArcgis(url, { fields: "Area_Contr", tolerance: 0.002 }), editedOn(url)]);
+        return { geojson, asOf };
+      },
+      style: (p) => filled((SYRIA[p.Area_Contr] || UNKNOWN)[0], 0.14, 1),
       legend: legendOf(SYRIA),
     },
     monitorPart("sudan", "סודאן", true, {
       SAF: ["#3b82f6", "צבא סודאן"], RSF: ["#f97316", "כוחות התמיכה המהירה (RSF)"],
     }),
-    monitorPart("drc", "מזרח קונגו", false, {
-      M23: ["#f97316", "M23"], FARDC: ["#3b82f6", "צבא קונגו"],
-    }),
-    monitorPart("ethiopia", "אתיופיה", false, {
-      ENDF: ["#3b82f6", "צבא אתיופיה"], TPLF: ["#f97316", "כוחות תיגראי"], FANO: ["#c026d3", "מיליציות פאנו"],
-    }),
-    monitorPart("somalia", "סומליה", false, {
-      SHABAAB: ["#f97316", "א-שבאב"], SFG: ["#3b82f6", "ממשלת סומליה"],
-    }),
     monitorPart("sahel", "סאהל (מאלי, בורקינה פאסו, ניז'ר)", false, {
       JIHADI: ["#f97316", "ארגוני ג'יהאד"], STATE: ["#3b82f6", "צבאות המדינות"],
     }),
-    monitorPart("myanmar", "מיאנמר", false, {
-      JUNTA: ["#f97316", "הצבא השליט"], RESIST: ["#3b82f6", "כוחות המורדים"],
-    }),
+    {
+      id: "india", label: "הודו מול סין ופקיסטן", source: "משרד החוץ האמריקאי", z: 349, on: true,
+      read: async () => ({
+        geojson: await readArcgis(BOUNDARIES, {
+          fields: "LABEL",
+          where: "LABEL IN ('Line of Actual Control','1972 Line of Control') OR (COUNTRY1='CHINA' AND COUNTRY2='INDIA')",
+        }),
+        asOf: "4.2024",
+      }),
+      style: ({ LABEL }) => {
+        const kind = INDIA[LABEL] ? LABEL : "border";
+        return kind === "border" ? { ...line(INDIA.border[0]), weight: 2 } : line(INDIA[kind][0], "8 6");
+      },
+      legend: legendOf(INDIA),
+    },
   ],
   israel: [
     {
