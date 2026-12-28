@@ -24,6 +24,7 @@ import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
 import { createClusterGroup } from "@/lib/markerCluster";
 import { LabelDeclutter } from "@/lib/labelDeclutter";
+import { attackedIcon, isAttacked, upperRightCorner, withAttacked } from "@/lib/attacked";
 
 function makeIcon(color = "#3b82f6") {
   return new L.DivIcon({
@@ -222,6 +223,11 @@ function ShapesLayer({ subscribe, getShapes, onShapeClick }) {
         });
         lyr.on("click", () => onShapeClickRef.current(shape));
         groupRef.current.addLayer(lyr);
+        if (geo.properties?.attacked) {
+          const mark = L.marker(upperRightCorner(geo), { icon: attackedIcon(), keyboard: false });
+          mark.on("click", () => onShapeClickRef.current(shape));
+          groupRef.current.addLayer(mark);
+        }
       } catch (e) {}
     });
 
@@ -425,7 +431,7 @@ export default function ThreatMap({
     onShapeAdded(created);
   };
 
-  const handleSaveEdit = async ({ label, color, layerName, fillType, flag }) => {
+  const handleSaveEdit = async ({ label, color, layerName, fillType, flag, attacked }) => {
     if (!editingShape) return;
     const patch = {
       label,
@@ -434,6 +440,7 @@ export default function ThreatMap({
       flag: fillType === "flag" ? flag : null,
       layer_name: layerName || "default"
     };
+    if (attacked !== isAttacked(editingShape)) patch.geojson = withAttacked(editingShape.geojson, attacked);
     await onShapeEdited(editingShape.id, patch);
     setFreshShapes((prev) => prev.map((s) => (s.id === editingShape.id ? { ...s, ...patch } : s)));
     setEditingShape(null);

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Trash2, Save, X, Pencil } from "lucide-react";
 import FillPicker from "./FillPicker";
+import { isAttacked } from "@/lib/attacked";
 
 const SHAPE_NAMES = { polygon: "פוליגון", rectangle: "מלבן", circle: "עיגול", polyline: "קו" };
 
@@ -87,6 +88,7 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
   const [fillType, setFillType] = useState(shape?.fill_type || "color");
   const [flag, setFlag] = useState(shape?.flag || null);
   const [layerName, setLayerName] = useState(shape?.layer_name || "default");
+  const [attacked, setAttacked] = useState(shape ? isAttacked(shape) : false);
   const layerOptions = availableLayers && availableLayers.length ? availableLayers : ["default", ...getStoredLayers()];
 
   React.useEffect(() => {
@@ -96,11 +98,12 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
       setFillType(shape.fill_type || "color");
       setFlag(shape.flag || null);
       setLayerName(shape.layer_name || "default");
+      setAttacked(isAttacked(shape));
     }
   }, [shape]);
 
   const canSave = fillType === "color" || !!flag;
-  const payload = () => ({ label, color, layerName, fillType, flag });
+  const payload = () => ({ label, color, layerName, fillType, flag, attacked });
 
   const handleFillChange = (patch) => {
     if (patch.fillType !== undefined) setFillType(patch.fillType);
@@ -139,6 +142,14 @@ export function ShapeEditDialog({ open, shape, onSave, onDelete, onCancel, avail
             <label className="text-xs font-mono text-white/50 uppercase block mb-2">מילוי</label>
             <FillPicker fillType={fillType} flag={flag} color={color} onChange={handleFillChange} />
           </div>
+          <button type="button" role="switch" aria-checked={attacked} onClick={() => setAttacked(!attacked)}
+            className={`w-full flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-mono transition-colors ${attacked ? "bg-red-600/20 border-red-500/60 text-red-300" : "bg-white/5 border-white/10 text-white/50 hover:text-white/80"}`}>
+            <X className={`w-4 h-4 ${attacked ? "text-red-500" : "text-white/30"}`} strokeWidth={4} />
+            <span className="flex-1 text-right">הותקף</span>
+            <span className={`w-8 h-4 rounded-full p-0.5 flex transition-colors ${attacked ? "bg-red-600 justify-end" : "bg-white/15 justify-start"}`}>
+              <span className="w-3 h-3 rounded-full bg-white" />
+            </span>
+          </button>
         </div>
         <div className="flex gap-2 mt-5">
           <button onClick={() => onDelete(shape.id)}
