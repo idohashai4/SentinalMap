@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { confirmDelete } from "@/components/ui/confirm";
 import usePersistedState from "@/lib/usePersistedState";
 import { ShapeSaveDialog, ShapeEditDialog } from "./ShapeDialog";
+import PointsEditor from "./PointsEditor";
 import LayersPanel from "./LayersPanel";
 import LayerInfoPanel from "./LayerInfoPanel";
 import TranslationTool from "./TranslationTool";
@@ -24,6 +25,7 @@ import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
 import { createClusterGroup } from "@/lib/markerCluster";
 import { LabelDeclutter } from "@/lib/labelDeclutter";
+import { readPoints } from "@/lib/shapePoints";
 import { attackedMark, isAttacked, withAttacked } from "@/lib/attacked";
 
 function makeIcon(color = "#3b82f6") {
@@ -343,6 +345,7 @@ export default function ThreatMap({
   onShapeDeleted,
   onShapeEdited,
   onRevealLayer,
+  onPointsEditing,
   visibleLayers = {},
   onToggleLayer,
   onDeleteLayer,
@@ -373,7 +376,10 @@ export default function ThreatMap({
     return extra.length ? [...extra, ...shapes] : shapes;
   }, [shapes, freshShapes]);
 
+  // The shape whose points are being edited is drawn by the editor, not with the others.
+  const [pointsShape, setPointsShape] = useState(null);
   const filteredShapes = mergedShapes.filter(s => {
+    if (s.id === pointsShape?.id) return false;
     const layer = s.layer_name || "default";
     return visibleLayers[layer] !== false;
   });
@@ -408,7 +414,7 @@ export default function ThreatMap({
 
   useEffect(() => {
     subscribersRef.current.forEach((fn) => fn());
-  }, [pois, topics, visibleTopics, mergedShapes, visibleLayers, liveItems]);
+  }, [pois, topics, visibleTopics, mergedShapes, visibleLayers, liveItems, pointsShape]);
 
   const handleSaveNew = async ({ label, color, layerName, fillType, flag }) => {
     if (!pendingShape || !pendingShape.geojson) { setPendingShape(null); return; }
@@ -478,6 +484,27 @@ export default function ThreatMap({
     researcherRef.current?.researchShape(target);
   };
 
+  const editPointsFromInfo = () => {
+    setPointsShape(infoShape);
+    closeInfoPanel();
+    onPointsEditing?.();
+  };
+
+  const savePoints = async (withPoints) => {
+    const { id } = pointsShape;
+    try {
+      // Only the outline is written; name, colour, layer and the rest are not touched.
+      const patch = { geojson: withPoints(mergedShapes.find((s) => s.id === id).geojson) };
+      await onShapeEdited(id, patch);
+      setFreshShapes((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    } catch (e) {
+      toast({ title: "הנקודות לא נשמרו", description: "נסה שוב. השינויים עדיין כאן.", variant: "destructive" });
+      throw e;
+    }
+    toast({ title: "הנקודות נשמרו", description: pointsShape.label || undefined });
+    setPointsShape(null);
+  };
+
   const editShapeFromInfo = () => {
     setEditingShape(infoShape);
     closeInfoPanel();
@@ -516,7 +543,7 @@ export default function ThreatMap({
         </div>
       </div>
 
-      <div data-map-overlay className="relative w-fit ms-auto flex items-center gap-1 pointer-events-auto [&>button]:h-10 lg:[&>button]:h-auto">
+      <div data-map-overlay className={`relative w-fit ms-auto items-center gap-1 pointer-events-auto [&>button]:h-10 lg:[&>button]:h-auto ${pointsShape ? "hidden" : "flex"}`}>
         <ResearcherTool ref={researcherRef} mapRef={mapRef} suppressDrawRef={suppressDrawRef} tileMode={tileMode} shapes={filteredShapes} pois={visiblePoints} placeLabels={placeLabels} />
         <TranslationTool mapRef={mapRef} suppressDrawRef={suppressDrawRef} />
         <CoordinateJump mapRef={mapRef} researcherRef={researcherRef} />
@@ -579,14 +606,14 @@ export default function ThreatMap({
           onDetails={onLiveDetails} />
       </MapContainer>
 
-      {autoLayers?.enabled.aircraft && (
+      {autoLayers?.enabled.aircraft && !pointsShape && (
         <div data-map-overlay className="absolute bottom-9 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000]">
           <AircraftFilter auto={autoLayers} />
         </div>
       )}
 
       <LayersPanel
-        className="hidden lg:block lg:w-auto lg:absolute lg:bottom-10 lg:left-3 lg:z-[1000]"
+        className={pointsShape ? "hidden" : "hidden lg:block lg:w-auto lg:absolute lg:bottom-10 lg:left-3 lg:z-[1000]"}
         shapes={mergedShapes}
         visibleLayers={visibleLayers}
         onToggleLayer={onToggleLayer}
@@ -594,11 +621,16 @@ export default function ThreatMap({
         onLayerNamesChange={onLayerNamesChange}
       />
 
+      {pointsShape && mapRef.current && (
+        <PointsEditor key={pointsShape.id} map={mapRef.current} shape={pointsShape} onSave={savePoints} onClose={() => setPointsShape(null)} />
+      )}
+
       {infoShape && (
         <LayerInfoPanel
           shape={infoShape}
           onClose={closeInfoPanel}
           onEditShape={editShapeFromInfo}
+          onEditPoints={readPoints(infoShape.geojson) ? editPointsFromInfo : undefined}
           onResearch={researchFromInfo}
         />
       )}

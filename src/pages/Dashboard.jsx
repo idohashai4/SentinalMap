@@ -292,6 +292,7 @@ export default function Dashboard() {
                 placeLabels={placeLabels}
                 onShapeAdded={handleShapeAdded}
                 onRevealLayer={handleRevealLayer}
+                onPointsEditing={() => setSheet("closed")}
                 onShapeDeleted={handleShapeDeleted}
                 onShapeEdited={handleShapeEdited}
                 visibleLayers={visibleLayers}

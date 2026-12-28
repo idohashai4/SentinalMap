@@ -92,11 +92,11 @@ export class LabelDeclutter {
     }
     for (const s of shapes) {
       if (!s.label) continue;
-      const key = `${s.id}|${s.geojson.length}`;
-      let bounds = this.boundsCache.get(key);
-      if (bounds === undefined) {
+      const cached = this.boundsCache.get(s.id);
+      let bounds = cached?.bounds;
+      if (cached?.geojson !== s.geojson) {
         try { bounds = geoBounds(JSON.parse(s.geojson)); } catch (e) { bounds = null; }
-        this.boundsCache.set(key, bounds);
+        this.boundsCache.set(s.id, { geojson: s.geojson, bounds });
       }
       if (!bounds) continue;
       items.push({

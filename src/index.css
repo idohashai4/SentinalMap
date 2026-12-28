@@ -235,3 +235,45 @@ input[dir="auto"]:placeholder-shown,
 textarea[dir="auto"]:placeholder-shown {
   direction: rtl;
 }
+
+/* Editing the points of a shape (see PointsEditor.jsx): only its handles react. */
+.shape-editing .leaflet-interactive:not(.shape-edit-handle),
+.shape-editing .leaflet-pane canvas,
+.shape-editing .map-label-badge {
+  pointer-events: none !important;
+}
+.shape-editing .leaflet-draw,
+.shape-editing .leaflet-labelsPane-pane {
+  display: none;
+}
+.shape-edit-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.shape-edit-handle i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2.5px solid #2563eb;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+.shape-edit-handle.between i {
+  width: 10px;
+  height: 10px;
+  border-width: 1.5px;
+  opacity: 0.65;
+}
+.shape-edit-handle.selected i {
+  width: 18px;
+  height: 18px;
+  background: #facc15;
+  border-color: #fff;
+  opacity: 1;
+}
+/* Under a finger the dots are bigger. */
+.shape-edit-handle.touch i { width: 16px; height: 16px; }
+.shape-edit-handle.touch.between i { width: 12px; height: 12px; }
+.shape-edit-handle.touch.selected i { width: 22px; height: 22px; }

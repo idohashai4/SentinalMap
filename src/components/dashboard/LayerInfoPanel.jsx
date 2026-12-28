@@ -2,12 +2,12 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { Info, Loader2, Pencil, Radar, X } from "lucide-react";
+import { Info, Loader2, Pencil, Radar, Spline, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import LayerNoteForm from "./LayerNoteForm";
 import LayerNoteItem from "./LayerNoteItem";
 
-export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch }) {
+export default function LayerInfoPanel({ shape, onClose, onEditShape, onEditPoints, onResearch }) {
   const queryClient = useQueryClient();
   const shapeId = shape?.id;
   const layerName = shape?.layer_name || "default";
@@ -62,6 +62,15 @@ export default function LayerInfoPanel({ shape, onClose, onEditShape, onResearch
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {onEditPoints && (
+          <button
+            onClick={onEditPoints}
+            className="shrink-0 mx-3 mt-3 min-h-11 lg:min-h-9 flex items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 text-xs font-mono text-white/80 hover:bg-white/10 transition-colors"
+          >
+            <Spline className="w-4 h-4 text-cyan-400" /> ערוך נקודות על המפה
+          </button>
+        )}
 
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {isLoading ? (
