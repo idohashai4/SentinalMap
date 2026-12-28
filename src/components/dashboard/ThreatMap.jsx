@@ -24,7 +24,7 @@ import useIsPhone from "@/hooks/useIsPhone";
 import { flagUrl } from "@/lib/flags";
 import { createClusterGroup } from "@/lib/markerCluster";
 import { LabelDeclutter } from "@/lib/labelDeclutter";
-import { attackedIcon, isAttacked, upperRightCorner, withAttacked } from "@/lib/attacked";
+import { attackedIcon, isAttacked, withAttacked } from "@/lib/attacked";
 
 function makeIcon(color = "#3b82f6") {
   return new L.DivIcon({
@@ -224,7 +224,7 @@ function ShapesLayer({ subscribe, getShapes, onShapeClick }) {
         lyr.on("click", () => onShapeClickRef.current(shape));
         groupRef.current.addLayer(lyr);
         if (geo.properties?.attacked) {
-          const mark = L.marker(upperRightCorner(geo), { icon: attackedIcon(), keyboard: false });
+          const mark = L.marker(lyr.getBounds().getCenter(), { icon: attackedIcon(!!shape.label), keyboard: false });
           mark.on("click", () => onShapeClickRef.current(shape));
           groupRef.current.addLayer(mark);
         }
