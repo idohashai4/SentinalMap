@@ -81,12 +81,14 @@ export default function LayerNoteItem({ note, onDeleted }) {
           )}
 
           {note.kind === "image" && url && (
-            <img
-              src={linkHref}
-              alt={note.title || ""}
-              loading="lazy"
-              className="w-full rounded border border-white/10 object-cover max-h-56"
-            />
+            <a href={linkHref} target="_blank" rel="noopener noreferrer" title="פתח בגודל מלא" className="block">
+              <img
+                src={linkHref}
+                alt={note.title || ""}
+                loading="lazy"
+                className="w-full rounded border border-white/10 object-cover max-h-56"
+              />
+            </a>
           )}
         </div>
 
