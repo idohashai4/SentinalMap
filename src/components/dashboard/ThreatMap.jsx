@@ -503,16 +503,23 @@ export default function ThreatMap({
     const map = mapRef.current;
     if (!map || !countries.length) return;
     const view = map.getBounds();
-    const all = L.latLngBounds([]);
+    const boxes = [];
     for (const s of filteredShapes) {
       try {
         const box = L.geoJSON(JSON.parse(s.geojson)).getBounds();
         if (!box.isValid()) continue;
         if (view.intersects(box)) return;
-        all.extend(box);
+        boxes.push(box);
       } catch (e) {}
     }
-    if (all.isValid()) map.flyToBounds(all, { paddingTopLeft: [40, 70], paddingBottomRight: [40, 60], maxZoom: 12, duration: 1.2 });
+    if (!boxes.length) return;
+    // A few far ones would stretch the view over the whole world: aim at the main group.
+    const middle = (key) => boxes.map((b) => b.getCenter()[key]).sort((x, y) => x - y)[Math.floor(boxes.length / 2)];
+    const lat = middle("lat"), lng = middle("lng");
+    const far = (b) => Math.hypot(b.getCenter().lat - lat, b.getCenter().lng - lng);
+    const main = boxes.sort((x, y) => far(x) - far(y)).slice(0, boxes.length > 3 ? Math.ceil(boxes.length * 0.75) : boxes.length);
+    const all = main.reduce((sum, b) => sum.extend(b), L.latLngBounds([]));
+    map.flyToBounds(all, { paddingTopLeft: [phone ? 40 : 340, 90], paddingBottomRight: [40, 80], maxZoom: 12, duration: 1.2 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [countries]);
 
@@ -650,7 +657,7 @@ export default function ThreatMap({
       </MapContainer>
 
       {!pointsShape && (autoLayers?.enabled.aircraft || countries.length > 0) && (
-        <div className="absolute bottom-14 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000] max-w-[calc(100%-1rem)] flex flex-col items-center gap-1.5">
+        <div className="absolute bottom-14 lg:bottom-12 left-1/2 -translate-x-1/2 z-[1000] max-w-[calc(100%-1rem)] flex flex-col items-center gap-1.5">
           {/* While a country filter is on, the map says so: otherwise shapes would seem to be lost. */}
           {countries.length > 0 && (
             <button data-map-overlay dir="rtl" onClick={() => finder.onCountries([])} aria-label="בטל את הסינון לפי מדינה"
