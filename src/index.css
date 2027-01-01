@@ -277,3 +277,16 @@ textarea[dir="auto"]:placeholder-shown {
 .shape-edit-handle.touch i { width: 16px; height: 16px; }
 .shape-edit-handle.touch.between i { width: 12px; height: 12px; }
 .shape-edit-handle.touch.selected i { width: 22px; height: 22px; }
+
+/* The outline of a shape that was picked in the search, for a moment. */
+.shape-spotlight {
+  animation: shape-spotlight 0.85s ease-in-out 3;
+  filter: drop-shadow(0 0 6px #22d3ee);
+}
+@keyframes shape-spotlight {
+  0%, 100% { stroke-opacity: 0; }
+  50% { stroke-opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shape-spotlight { animation: none; }
+}

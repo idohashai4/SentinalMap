@@ -18,6 +18,7 @@ import { confirmDelete } from "@/components/ui/confirm";
 import PhoneSheet from "@/components/dashboard/PhoneSheet";
 import useIsPhone from "@/hooks/useIsPhone";
 import usePersistedState from "@/lib/usePersistedState";
+import { countryOf } from "@/lib/shapeSearch";
 
 const SHAPES_LIMIT = 2000;
 
@@ -39,6 +40,9 @@ export default function Dashboard() {
   // Which topics and layers are shown is remembered between visits.
   const [visibleTopics, setVisibleTopics] = usePersistedState("view:topics", {});
   const [visibleLayers, setVisibleLayers] = usePersistedState("view:layers", {});
+  // Country filter and the shape picked in the search; not remembered, so nothing stays hidden by surprise.
+  const [countries, setCountries] = useState([]);
+  const [spotlight, setSpotlight] = useState(null);
   const phone = useIsPhone();
   const [sheet, setSheet] = useState("closed");
   const [phoneTab, setPhoneTab] = useState("topics");
@@ -81,6 +85,7 @@ export default function Dashboard() {
   };
 
   const handleToggleLayer = (name) => {
+    setSpotlight(null);
     setVisibleLayers((prev) => ({ ...prev, [name]: prev[name] === false ? true : false }));
   };
 
@@ -118,6 +123,8 @@ export default function Dashboard() {
         return [created, ...list.filter((s) => s.id !== created.id)];
       });
       const layer = created.layer_name || "default";
+      // A new shape outside the current country filter would vanish as it is saved.
+      if (countries.length && !countries.includes(countryOf(created))) setSpotlight({ id: created.id, still: true });
       setVisibleLayers((prev) => (prev[layer] === false ? { ...prev, [layer]: true } : prev));
     } else {
       refreshShapes();
@@ -126,6 +133,13 @@ export default function Dashboard() {
 
   const handleRevealLayer = (name) => {
     setVisibleLayers((prev) => (prev[name] === false ? { ...prev, [name]: true } : prev));
+  };
+
+  const finder = {
+    countries,
+    onCountries: (next) => { setSpotlight(null); setCountries(next); },
+    onPick: (shape, info = false) => { setSheet("closed"); setSpotlight({ id: shape.id, info }); },
+    onRevealLayer: handleRevealLayer,
   };
 
   const handleSelectPoint = (poi) => {
@@ -293,6 +307,8 @@ export default function Dashboard() {
                 onShapeAdded={handleShapeAdded}
                 onRevealLayer={handleRevealLayer}
                 onPointsEditing={() => setSheet("closed")}
+                finder={finder}
+                spotlight={spotlight}
                 onShapeDeleted={handleShapeDeleted}
                 onShapeEdited={handleShapeEdited}
                 visibleLayers={visibleLayers}
@@ -379,7 +395,8 @@ export default function Dashboard() {
                 visibleLayers={visibleLayers}
                 onToggleLayer={handleToggleLayer}
                 onDeleteLayer={handleDeleteLayer}
-                onLayerNamesChange={setCustomLayerNames} />
+                onLayerNamesChange={setCustomLayerNames}
+                finder={finder} />
             </div>
             }
         </PhoneSheet>

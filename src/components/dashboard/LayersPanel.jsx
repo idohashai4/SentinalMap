@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Layers, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import PanelSection from "./PanelSection";
+import PolygonFinder from "./PolygonFinder";
 
 const STORAGE_KEY = "map_layer_names";
 
@@ -9,7 +10,7 @@ function readStored() {
 }
 
 // Shape layers: show/hide, add an empty layer, delete a layer with its shapes.
-export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleLayer, onDeleteLayer, onLayerNamesChange, className = "" }) {
+export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleLayer, onDeleteLayer, onLayerNamesChange, finder, className = "" }) {
   const [newName, setNewName] = useState("");
   const [stored, setStored] = useState(readStored);
   const [confirm, setConfirm] = useState(null);
@@ -50,8 +51,9 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
       accent="chart4"
       className={`lg:min-w-[210px] lg:max-w-[250px] lg:bg-card/90 lg:backdrop-blur-sm ${className}`}
       action={<span className="text-[11px] font-mono font-semibold text-foreground/75">{names.length}</span>}
-      bodyClassName="p-2 space-y-2"
+      bodyClassName="p-2 space-y-2 lg:max-h-[min(70vh,620px)] lg:overflow-y-auto"
     >
+      {finder && <PolygonFinder shapes={shapes} visibleLayers={visibleLayers} {...finder} />}
       <div className="space-y-1">
         {names.map((name) => {
           const visible = visibleLayers[name] !== false;

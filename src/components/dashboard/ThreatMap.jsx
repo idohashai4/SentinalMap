@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet-draw/dist/leaflet.draw.css";
 import "leaflet-draw";
 import { format } from "date-fns";
-import { Satellite, Map, MapPin, Globe, Maximize2, Minimize2 } from "lucide-react";
+import { Satellite, Map, MapPin, Globe, Maximize2, Minimize2, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useToast } from "@/components/ui/use-toast";
 import { confirmDelete } from "@/components/ui/confirm";
@@ -26,6 +26,7 @@ import { flagUrl } from "@/lib/flags";
 import { createClusterGroup } from "@/lib/markerCluster";
 import { LabelDeclutter } from "@/lib/labelDeclutter";
 import { readPoints } from "@/lib/shapePoints";
+import { countryLabel, countryOf } from "@/lib/shapeSearch";
 import { attackedMark, isAttacked, withAttacked } from "@/lib/attacked";
 
 function makeIcon(color = "#3b82f6") {
@@ -332,6 +333,7 @@ const BASEMAPS = [
 ];
 
 // The map opens on Israel on every visit.
+const NO_COUNTRIES = [];
 const ISRAEL = [[29.45, 34.2], [33.35, 35.95]];
 
 export default function ThreatMap({
@@ -346,6 +348,8 @@ export default function ThreatMap({
   onShapeEdited,
   onRevealLayer,
   onPointsEditing,
+  finder,
+  spotlight,
   visibleLayers = {},
   onToggleLayer,
   onDeleteLayer,
@@ -378,8 +382,11 @@ export default function ThreatMap({
 
   // The shape whose points are being edited is drawn by the editor, not with the others.
   const [pointsShape, setPointsShape] = useState(null);
+  const countries = finder?.countries || NO_COUNTRIES;
   const filteredShapes = mergedShapes.filter(s => {
     if (s.id === pointsShape?.id) return false;
+    if (s.id === spotlight?.id) return true;   // picked in the search: shown whatever is filtered or off
+    if (countries.length && !countries.includes(countryOf(s))) return false;
     const layer = s.layer_name || "default";
     return visibleLayers[layer] !== false;
   });
@@ -414,7 +421,7 @@ export default function ThreatMap({
 
   useEffect(() => {
     subscribersRef.current.forEach((fn) => fn());
-  }, [pois, topics, visibleTopics, mergedShapes, visibleLayers, liveItems, pointsShape]);
+  }, [pois, topics, visibleTopics, mergedShapes, visibleLayers, liveItems, pointsShape, countries, spotlight]);
 
   const handleSaveNew = async ({ label, color, layerName, fillType, flag }) => {
     if (!pendingShape || !pendingShape.geojson) { setPendingShape(null); return; }
@@ -472,6 +479,23 @@ export default function ThreatMap({
     setInfoShape(shape);
     setInfoLayer(shape.layer_name || "default");
   };
+
+  // A shape picked in the search: fly to it and mark its outline for a moment.
+  const spotlightRef = useRef(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    const shape = spotlight && mergedShapes.find((s) => s.id === spotlight.id);
+    if (!map || !shape || spotlight.still) return;
+    if (spotlight.info) handleShapeClick(shape);
+    try {
+      const glow = L.geoJSON(JSON.parse(shape.geojson), { interactive: false, style: { className: "shape-spotlight", color: "#fff", weight: 6, fill: false } });
+      map.flyToBounds(glow.getBounds(), { paddingTopLeft: [40, 100], paddingBottomRight: [40, 60], maxZoom: 17, duration: 1.2 });
+      const showGlow = () => { glow.addTo(map); spotlightRef.current = setTimeout(() => glow.remove(), 2600); };
+      map.once("moveend", showGlow);
+      return () => { map.off("moveend", showGlow); clearTimeout(spotlightRef.current); glow.remove(); };
+    } catch (e) {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spotlight]);
 
   const closeInfoPanel = () => {
     setInfoLayer(null);
@@ -606,9 +630,17 @@ export default function ThreatMap({
           onDetails={onLiveDetails} />
       </MapContainer>
 
-      {autoLayers?.enabled.aircraft && !pointsShape && (
-        <div data-map-overlay className="absolute bottom-9 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000]">
-          <AircraftFilter auto={autoLayers} />
+      {!pointsShape && (autoLayers?.enabled.aircraft || countries.length > 0) && (
+        <div className="absolute bottom-9 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000] max-w-[calc(100%-1rem)] flex flex-col items-center gap-1.5">
+          {/* While a country filter is on, the map says so: otherwise shapes would seem to be lost. */}
+          {countries.length > 0 && (
+            <button data-map-overlay dir="rtl" onClick={() => finder.onCountries([])} aria-label="בטל את הסינון לפי מדינה"
+              className="max-w-full min-h-9 flex items-center gap-2 px-3 rounded-md border border-primary bg-black/85 text-xs font-semibold text-white">
+              <span className="truncate">רק {countries.map(countryLabel).join(", ")}</span>
+              <X className="w-3.5 h-3.5 shrink-0" />
+            </button>
+          )}
+          {autoLayers?.enabled.aircraft && <div data-map-overlay><AircraftFilter auto={autoLayers} /></div>}
         </div>
       )}
 
@@ -619,6 +651,7 @@ export default function ThreatMap({
         onToggleLayer={onToggleLayer}
         onDeleteLayer={handleDeleteLayerLocal}
         onLayerNamesChange={onLayerNamesChange}
+        finder={phone ? undefined : finder}   // a phone has it in the layers tab
       />
 
       {pointsShape && mapRef.current && (
