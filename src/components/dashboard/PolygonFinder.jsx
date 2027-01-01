@@ -157,9 +157,10 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
                   <Swatch shape={shape} />
                   <span className="flex-1 min-w-0">
                     <bdi className="block truncate text-xs text-foreground">{shape.label?.trim() || "ללא שם"}</bdi>
-                    <span className="flex gap-1.5 text-[11px] text-muted-foreground">
-                      {where && <span className="truncate min-w-0">{where}</span>}
-                      <bdi className={`truncate min-w-0 basis-0 grow text-start ${where ? "opacity-70" : ""}`} style={{ minWidth: "3.5rem" }}>{layerOf(shape)}</bdi>
+                    {/* The place first and whole; the layer name only where it still fits on the line. */}
+                    <span className="flex flex-wrap gap-x-2 h-4 leading-4 overflow-hidden text-[11px] text-muted-foreground">
+                      {where && <span className="truncate max-w-full">{where}</span>}
+                      <bdi className={`truncate max-w-full ${where ? "opacity-70" : ""}`}>{layerOf(shape)}</bdi>
                     </span>
                   </span>
                   {visibleLayers[layerOf(shape)] === false && <EyeOff aria-label="השכבה כבויה" className="w-3 h-3 shrink-0 text-muted-foreground/70" />}
