@@ -497,6 +497,25 @@ export default function ThreatMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spotlight]);
 
+  // A country picked in the filter whose shapes are all out of sight would leave an empty
+  // map: move out to where they are. With any of them in view the map stays put.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !countries.length) return;
+    const view = map.getBounds();
+    const all = L.latLngBounds([]);
+    for (const s of filteredShapes) {
+      try {
+        const box = L.geoJSON(JSON.parse(s.geojson)).getBounds();
+        if (!box.isValid()) continue;
+        if (view.intersects(box)) return;
+        all.extend(box);
+      } catch (e) {}
+    }
+    if (all.isValid()) map.flyToBounds(all, { paddingTopLeft: [40, 70], paddingBottomRight: [40, 60], maxZoom: 12, duration: 1.2 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countries]);
+
   const closeInfoPanel = () => {
     setInfoLayer(null);
     setInfoShape(null);
@@ -631,7 +650,7 @@ export default function ThreatMap({
       </MapContainer>
 
       {!pointsShape && (autoLayers?.enabled.aircraft || countries.length > 0) && (
-        <div className="absolute bottom-9 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000] max-w-[calc(100%-1rem)] flex flex-col items-center gap-1.5">
+        <div className="absolute bottom-14 lg:bottom-4 left-1/2 -translate-x-1/2 z-[1000] max-w-[calc(100%-1rem)] flex flex-col items-center gap-1.5">
           {/* While a country filter is on, the map says so: otherwise shapes would seem to be lost. */}
           {countries.length > 0 && (
             <button data-map-overlay dir="rtl" onClick={() => finder.onCountries([])} aria-label="בטל את הסינון לפי מדינה"

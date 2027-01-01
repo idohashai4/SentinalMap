@@ -76,11 +76,12 @@ function nearest(center, places) {
 
 // Where a shape is, in words, from the nearest town and its distance. Near a border the
 // town's country is not always the shape's, so it never says that the shape is "in" it.
-function whereText(center, near) {
+function whereText(center, near, exact = false) {
   if (!center) return "";
   if (!near || near.km > 300) return `${Math.abs(center.lat).toFixed(1)}°${center.lat < 0 ? "S" : "N"} ${Math.abs(center.lng).toFixed(1)}°${center.lng < 0 ? "W" : "E"}`;
   const country = near.cc === "il" || near.cc === "ps" ? "" : FLAGS.find((f) => f.id === near.cc)?.label || nameIn(near.cc);
   const town = `${near.name}${country ? `, ${country}` : ""}`;
+  if (exact && near.km >= 0.5) return `${Math.round(near.km)} ק״מ מ-${town}`;
   return near.km < 25 ? `ליד ${town}` : `${Math.round(near.km / 5) * 5} ק״מ מ-${town}`;
 }
 
@@ -104,6 +105,10 @@ export function buildIndex(shapes, { places = [], notes = new Map(), previous = 
       ],
     });
   }
+  // Same name near the same town: the distance tells them apart.
+  const twins = new Map();
+  for (const e of next.values()) if (e.where) twins.set(`${e.name}|${e.where}`, [...(twins.get(`${e.name}|${e.where}`) || []), e]);
+  for (const group of twins.values()) if (group.length > 1) for (const e of group) e.where = whereText(e.center, e.near, true);
   return next;
 }
 

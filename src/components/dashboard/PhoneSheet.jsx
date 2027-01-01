@@ -112,7 +112,7 @@ export default function PhoneSheet({ phone, snap, onSnap, tabs, tab, onTab, head
       {/* visibility: what is below the fold of a closed sheet must not be reached by keyboard */}
       <div
         style={phone && snap === "closed" ? { visibility: "hidden" } : undefined}
-        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:p-4 [&>*]:shrink-0"
+        className="thin-scroll flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:p-4 [&>*]:shrink-0"
       >
         {children}
       </div>
