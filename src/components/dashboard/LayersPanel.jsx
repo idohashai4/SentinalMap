@@ -41,19 +41,8 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
     if (counts[name]) await onDeleteLayer?.(name);
   };
 
-  return (
-    <PanelSection
-      dir="rtl"
-      icon={Layers}
-      foldKey="layers"
-      overMap
-      title="שכבות"
-      accent="chart4"
-      className={`lg:min-w-[210px] lg:max-w-[250px] lg:bg-card/90 lg:backdrop-blur-sm ${className}`}
-      action={<span className="text-[11px] font-mono font-semibold text-foreground/75">{names.length}</span>}
-      bodyClassName="p-2 space-y-2 lg:max-h-[min(70vh,620px)] lg:overflow-y-auto"
-    >
-      {finder && <PolygonFinder shapes={shapes} visibleLayers={visibleLayers} {...finder} />}
+  const list = (
+    <div className="space-y-2">
       <div className="space-y-1">
         {names.map((name) => {
           const visible = visibleLayers[name] !== false;
@@ -105,6 +94,22 @@ export default function LayersPanel({ shapes = [], visibleLayers = {}, onToggleL
           <Plus className="w-3 h-3" />
         </button>
       </div>
+    </div>
+  );
+
+  return (
+    <PanelSection
+      dir="rtl"
+      icon={Layers}
+      foldKey="layers"
+      overMap
+      title="שכבות"
+      accent="chart4"
+      className={`lg:min-w-[210px] lg:max-w-[250px] [&:has([data-finding])]:lg:w-[300px] [&:has([data-finding])]:lg:max-w-[300px] lg:bg-card/90 lg:backdrop-blur-sm ${className}`}
+      action={<span className="text-[11px] font-mono font-semibold text-foreground/75">{names.length}</span>}
+      bodyClassName="p-2 space-y-2 thin-scroll lg:max-h-[max(19rem,calc(100dvh-25rem))] lg:overflow-y-auto"
+    >
+      {finder ? <PolygonFinder shapes={shapes} visibleLayers={visibleLayers} {...finder}>{list}</PolygonFinder> : list}
     </PanelSection>
   );
 }

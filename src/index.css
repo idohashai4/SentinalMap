@@ -290,3 +290,8 @@ textarea[dir="auto"]:placeholder-shown {
 @media (prefers-reduced-motion: reduce) {
   .shape-spotlight { animation: none; }
 }
+
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.4) transparent;
+}

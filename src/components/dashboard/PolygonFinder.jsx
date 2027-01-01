@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, EyeOff, Flag, Info, Search, X } from "lucide-react";
+import { ChevronDown, EyeOff, Flag, Info, Layers, Search, X } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { flagUrl } from "@/lib/flags";
 import { buildIndex, countryCounts, countryLabel, countryOf, isOrganization, layerOf, loadPlaces, NO_FLAG, searchShapes } from "@/lib/shapeSearch";
@@ -38,14 +38,15 @@ function CountryPill({ id, count, on, onClick }) {
 }
 
 // Search by text and filter by country, on top of the layers list. The filter decides
-// what the map shows; the search only finds.
-export default function PolygonFinder({ shapes, visibleLayers, countries, onCountries, onPick, onRevealLayer }) {
+// what the map shows; the search only finds. `children` is the layers list: it folds into
+// one row while there are results, so there is a single list to scroll.
+export default function PolygonFinder({ shapes, visibleLayers, countries, onCountries, onPick, onRevealLayer, children }) {
   const [query, setQuery] = useState("");
   const [used, setUsed] = useState(false);       // the search was touched: load what it needs
   const [open, setOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [places, setPlaces] = useState([]);
-  const list = useRef(null);
+  const [layersOpen, setLayersOpen] = useState(false);
   const active = !!query.trim() || countries.length > 0;
 
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
   const counts = useMemo(() => countryCounts(shapes), [shapes]);
   const off = useMemo(() => results.filter((e) => visibleLayers[layerOf(e.shape)] === false), [results, visibleLayers]);
 
-  useEffect(() => { setLimit(PAGE); if (list.current) list.current.scrollTop = 0; }, [query, countries]);
+  useEffect(() => { setLimit(PAGE); }, [query, countries]);
 
   const toggle = (id) => onCountries(countries.includes(id) ? countries.filter((c) => c !== id) : [...countries, id]);
   const pill = ({ id, count }) => <CountryPill key={id} id={id} count={count} on={countries.includes(id)} onClick={() => toggle(id)} />;
@@ -87,7 +88,7 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
   const none = counts.find((c) => c.id === NO_FLAG);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-finding={active || undefined}>
       <form className="relative" onSubmit={(e) => { e.preventDefault(); if (results[0] && query.trim()) onPick(results[0].shape); }}>
         <Search className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
         <input
@@ -115,7 +116,7 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
           <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         {open && (
-          <div className="max-h-[38vh] lg:max-h-52 overflow-y-auto overscroll-contain border-t border-border/60 p-2 space-y-2">
+          <div className="thin-scroll max-h-[38vh] lg:max-h-52 overflow-y-auto overscroll-contain border-t border-border/60 p-2 space-y-2">
             <div className="flex flex-wrap gap-1.5">{none && pill(none)}{states.map(pill)}</div>
             {groups.length > 0 && (
               <>
@@ -126,6 +127,15 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
           </div>
         )}
       </div>
+
+      {active && (
+        <button type="button" aria-expanded={layersOpen} onClick={() => setLayersOpen(!layersOpen)} className="w-full min-h-10 lg:min-h-8 flex items-center gap-2 px-2.5 rounded-md border border-border/60 text-xs text-foreground/85">
+          <Layers className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+          <span className="flex-1 text-start">רשימת השכבות</span>
+          <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${layersOpen ? "rotate-180" : ""}`} />
+        </button>
+      )}
+      {(!active || layersOpen) && children}
 
       {active && (
         <div>
@@ -140,14 +150,17 @@ export default function PolygonFinder({ shapes, visibleLayers, countries, onCoun
               <EyeOff className="w-3 h-3" /> {off.length} בשכבות כבויות. הדלק אותן
             </button>
           )}
-          <div ref={list} className="max-h-[42vh] lg:max-h-60 overflow-y-auto overscroll-contain space-y-1">
+          <div className="space-y-1">
             {results.slice(0, limit).map(({ shape, where }) => (
               <div key={shape.id} className="flex rounded-md border border-border/50 bg-muted/20 hover:bg-muted/40 transition-colors">
                 <button type="button" data-result onClick={() => onPick(shape)} className="flex-1 min-w-0 min-h-11 lg:min-h-9 flex items-center gap-2 px-2 py-1 text-start">
                   <Swatch shape={shape} />
                   <span className="flex-1 min-w-0">
                     <bdi className="block truncate text-xs text-foreground">{shape.label?.trim() || "ללא שם"}</bdi>
-                    <span className="block truncate text-[11px] text-muted-foreground"><bdi>{layerOf(shape)}</bdi>{where && <> · <bdi>{where}</bdi></>}</span>
+                    <span className="flex gap-1.5 text-[11px] text-muted-foreground">
+                      {where && <span className="truncate min-w-0">{where}</span>}
+                      <bdi className={`truncate min-w-0 basis-0 grow text-start ${where ? "opacity-70" : ""}`} style={{ minWidth: "3.5rem" }}>{layerOf(shape)}</bdi>
+                    </span>
                   </span>
                   {visibleLayers[layerOf(shape)] === false && <EyeOff aria-label="השכבה כבויה" className="w-3 h-3 shrink-0 text-muted-foreground/70" />}
                 </button>

@@ -74,13 +74,14 @@ function nearest(center, places) {
   return best && { ...best, km: Math.sqrt(bestD) * 111 };
 }
 
-// Where a shape is, in words. Next to a town it says so and no more: near a border
-// the town's country is not always the shape's, so it is "near", not "in".
+// Where a shape is, in words, from the nearest town and its distance. Near a border the
+// town's country is not always the shape's, so it never says that the shape is "in" it.
 function whereText(center, near) {
   if (!center) return "";
   if (!near || near.km > 300) return `${Math.abs(center.lat).toFixed(1)}°${center.lat < 0 ? "S" : "N"} ${Math.abs(center.lng).toFixed(1)}°${center.lng < 0 ? "W" : "E"}`;
   const country = near.cc === "il" || near.cc === "ps" ? "" : FLAGS.find((f) => f.id === near.cc)?.label || nameIn(near.cc);
-  return `ליד ${near.name}${country ? `, ${country}` : ""}`;
+  const town = `${near.name}${country ? `, ${country}` : ""}`;
+  return near.km < 25 ? `ליד ${town}` : `${Math.round(near.km / 5) * 5} ק״מ מ-${town}`;
 }
 
 // One entry per shape with everything that can be searched. `previous` saves the work
